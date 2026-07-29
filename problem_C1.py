@@ -11,25 +11,32 @@ if file_path.exists():
         books = json.load(file)
 
     month_books ={}
+    for i in range (1,13):
+        month_books[i] = [0, 0]
+
     for book in books:
         month = int(book['pubDate'][5:7])
-        price = book['priceStandard']
-        if month in month_books.keys():
-            avr_price = (month_books[f'{month}월'][0] * month_books[f'{month}월'][1] + price) / (month_books[f'{month}월'][1] +1)
-            month_books[f'{month}월'] = [avr_price, month_books[f'{month}월'][1] +1]
-        else:
-            month_books[f'{month}월'] = [price, 1]
-
-    # month_books = sorted(month_books.keys(), key= lambda x: int)
+        month_books[month] = [((month_books[month][0]*month_books[month][1] + book['priceStandard'])/(month_books[month][1]+1)), month_books[month][1]+1]
 
     for month in month_books:
-        print(f'{month}: 평균 가격 {month_books[month][0]:.2f}원 (총 {month_books[month][1]}권))')
+        print(f'{month}월: 평균 가격 {month_books[month][0]:.2f}원 (총 {month_books[month][1]}권))')
 
 else:
     print(f"파일이 존재하지 않습니다: {file_path}")
 
 
-    # if publisher_name in publisher_counts.keys():
-    #             publisher_counts[publisher_name] = publisher_counts[publisher_name] + 1
-    #         else:
-    #             publisher_counts[publisher_name] = 1
+
+
+
+
+    # 이전 풀이
+    # for book in books:
+        #     month = int(book['pubDate'][5:7])
+        #     price = book['priceStandard']
+        #     if month in month_books.keys():
+        #         avr_price = (month_books[f'{month}월'][0] * month_books[f'{month}월'][1] + price) / (month_books[f'{month}월'][1] +1)
+        #         month_books[f'{month}월'] = [avr_price, month_books[f'{month}월'][1] +1]
+        #     else:
+        #         month_books[f'{month}월'] = [price, 1]
+    
+        # month_books = sorted(month_books.keys(), key= lambda x: int)

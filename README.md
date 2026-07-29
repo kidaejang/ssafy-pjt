@@ -57,6 +57,37 @@
 
         :.2f 를 활용한 소수점 자리수(반올림) 표현을 배웠습니다. 
 
+    4. problem_C1.py - 딕셔너리 키 설정
+        ```
+        month_books ={}
+        for i in range (1,13):
+            month_books[i] = [0, 0]
+        ```
+
+        - 비교 코드 (problem_B2.py)
+            ```
+            publisher_counts = {}  # 출판사별 도서 수를 저장할 딕셔너리
+            for book in books:   # 출판사별로 도서 수를 집계하는 코드
+                publisher_name = book['publisher']
+                if publisher_name in publisher_counts.keys():
+                    publisher_counts[publisher_name] = publisher_counts[publisher_name] + 1
+                else:
+                    publisher_counts[publisher_name] = 1
+            ```
+
+        딕셔너리의 키를 설정할 때
+        problem_B2.py ->  key 값이 매우 많고 어떤 값이 있는지 일일이 확인하기 어려운 경우
+        이런 경우에는 딕셔너리의 반복문을 돌면서 key 값이 있는 경우와 없는 경우로 조건을 나눠 코드를 작성할 수 있었습니다.
+        problem_C1.py -> key 값이 달(1~12) 로, 명확한 범위를 알 수 있는 경우
+        range()함수를 활용해서 간단하게 표현할 수 있음을 배웠습니다. 
+
+
+## C그룹 출력
+1. C1
+    
+    ![c1 출력](image.png) 
+
+
 
 ## 느낀점
 
