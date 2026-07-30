@@ -13,36 +13,34 @@ if file_path.exists():
     for book in books:
         Id = book["categoryId"]
         Name = book["categoryName"]
-        if Id in category_books_dict.keys():
-            if Name in category_books_dict[Id].keys():
-                for dict in category_books_dict[Id]:
-                    if Name == dict['name']:
-                        category_books_dict[Id]['books'] = {'title': book['title'],
-                                                            'author':book['author'],
-                                                            'publisher':book['publisher'],
-                                                            'pubDate':book['pubDate'],
-                                                            'isbn': book['isbn'],
-                                                            'price':book['priceStandard']
-                                                            }
-            else:
-                category_books_dict[Id] = {'name':Name,
-                                           'books':{'title': book['title'],
-                                                    'author':book['author'],
-                                                    'publisher':book['publisher'],
-                                                    'pubDate':book['pubDate'],
-                                                    'isbn': book['isbn'],
-                                                    'price':book['priceStandard']
-                                                    }}
-        else:
-            category_books_dict[Id] = {'name':Name,
-                                       'books':{'title': book['title'],
-                                                'author':book['author'],
-                                                'publisher':book['publisher'],
-                                                'pubDate':book['pubDate'],
-                                                'isbn': book['isbn'],
-                                                'price':book['priceStandard']
-                                                }}
+        if Id not in category_books_dict.keys():
+            category_books_dict[Id] = {'name': Name,
+                                       'books': []}   
+            
+        category_books_dict[Id]['books'].append({
+                'title': book['title'],
+                'author':book['author'],
+                'publisher':book['publisher'],
+                'pubDate':book['pubDate'],
+                'isbn': book['isbn'],
+                'price':book['priceStandard']
+            })
+        
 
+
+            # if Name in category_books_dict[Id].keys():
+            #     for dict in category_books_dict[Id]:
+            #         if Name == dict['name']:
+            #             category_books_dict[Id]['books'] = {'title': book['title'],
+            #                                                 'author':book['author'],
+            #                                                 'publisher':book['publisher'],
+            #                                                 'pubDate':book['pubDate'],
+            #                                                 'isbn': book['isbn'],
+            #                                                 'price':book['priceStandard']
+            #                                                 }
+
+        
+        
     
     with open("category_books.json", "w", encoding="utf-8") as f:
         json.dump(category_books_dict, f, ensure_ascii=False, indent=4)

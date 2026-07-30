@@ -81,13 +81,35 @@
         problem_C1.py -> key 값이 달(1~12) 로, 명확한 범위를 알 수 있는 경우
         range()함수를 활용해서 간단하게 표현할 수 있음을 배웠습니다. 
 
+    5. problem_C2.py - 딕셔너리 생성
+        ```
+        category_books_dict = {}
+        for book in books:
+            Id = book["categoryId"]
+            Name = book["categoryName"]
+            if Id not in category_books_dict.keys():
+                category_books_dict[Id] = {'name': Name,'books': []}   
+            
+        category_books_dict[Id]['books'].append({
+                'title': book['title'],
+                'author':book['author'],
+                'publisher':book['publisher'],
+                'pubDate':book['pubDate'],
+                'isbn': book['isbn'],
+                'price':book['priceStandard']
+            })
+        ```
+        딕셔너리에서의 기본부를 생성한 후 그 딕셔너리 안의 리스트에 값을 더하는 방식으로 표현할 수 있음을 배웠습니다.
+
 
 ## C그룹 출력
 1. C1
     
     ![c1 출력](image.png) 
 
+2. C2 
 
+    ![c2 출력](image-1.png)
 
 ## 느낀점
 
