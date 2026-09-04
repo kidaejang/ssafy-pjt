@@ -1,7 +1,7 @@
 import os                       # 운영 체제와 상호작용하기 위한 라이브러리
 import requests                 # HTTP 요청을 보내기 위한 라이브러리
 from dotenv import load_dotenv  # .env 파일을 읽기 위한 라이브러리
-
+import pprint
 
 load_dotenv()  # .env 파일을 읽어 환경 변수로 설정합니다.
 
@@ -24,7 +24,7 @@ def fetch_books(keyword):       # keyword: 검색할 키워드
 
     # 3.2 [ requests 문서를 참고하여 응답 데이터를  python의 dict 타입으로 변환하여 data 변수에 저장 ]
     data = response.json()
-
+    pprint.pprint(data)
     return data
 
 
