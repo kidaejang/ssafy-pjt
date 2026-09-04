@@ -24,7 +24,7 @@ def fetch_books(keyword):       # keyword: 검색할 키워드
 
     # 3.2 [ requests 문서를 참고하여 응답 데이터를  python의 dict 타입으로 변환하여 data 변수에 저장 ]
     data = response.json()
-    pprint.pprint(data)
+
     return data
 
 

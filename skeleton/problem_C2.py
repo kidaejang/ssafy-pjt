@@ -6,15 +6,25 @@ from openai import OpenAI
 from dotenv import load_dotenv
 
 # 1. [ 환경 변수 로드 ]
+load_dotenv()
 
+MY_TTBKEY = os.getenv('MY_TTBKEY')
+ALADIN_SEARCH_URL = 'https://www.aladin.co.kr/ttb/api/ItemSearch.aspx'
 
 # 2. OpenAI API 클라이언트 초기화
-client = OpenAI(api_key=OPENAI_API_KEY)
+client = OpenAI(api_key=MY_API_KEY)
 
 
 # 3. [ 최대 100개까지 주제별 도서 데이터를 가져오는 함수 정의 ]
 def fetch_books_by_topic(topic, max_results=100):
-    pass
+    url = ALADIN_SEARCH_URL
+    params = {
+        'ttbkey' : MY_TTBKEY,
+        'Query': topic,
+        'output':'js',
+        'Version':"20131101",
+        'MaxResults': max_results
+    }
 
 
 # 4. 책 데이터를 ChatGPT로 분류하는 함수 정의 (습관, 시간관리, 독서법, 기타)

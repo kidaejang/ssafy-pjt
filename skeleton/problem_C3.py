@@ -5,10 +5,21 @@ from gtts import gTTS
 from dotenv import load_dotenv
 
 # 1. [ 환경 변수 로드 ]
+load_dotenv()
+
+MY_TTBKEY = os.getenv('MY_TTBKEY')
+ALADIN_SEARCH_URL = 'https://www.aladin.co.kr/ttb/api/ItemSearch.aspx'
 
 # 2. [ 최대 100개까지 주제별 도서 데이터를 가져오는 함수 정의 ]
 def fetch_books_by_topic(topic, max_results=100):
-    pass
+    url = ALADIN_SEARCH_URL
+    params = {
+        'ttbkey' : MY_TTBKEY,
+        'Query': topic,
+        'output':'js',
+        'Version':"20131101",
+        'MaxResults': max_results
+    }
 
 
 # 3. [ 도서 정보를 텍스트 파일로 저장하는 함수 정의 ]
