@@ -51,7 +51,6 @@ def save_books_to_file(data, file_path):
 
     path = Path(file_path) # 파일 경로 객체 생성
     # 4.3 [ 데이터를 txt 파일로 저장 ]
-    print(lines)
     a = '\n'.join(lines)
 
     with path.open('w', encoding='utf-8') as f:
@@ -64,7 +63,6 @@ if __name__ == '__main__':
 
     # 5. [ output 폴더 생성 ]
     output_folder = Path('output')
-    pass
 
     # 도서 데이터를 파일로 저장
     file_path = output_folder / 'computer_books.txt'    # 저장될 파일명 및 경로로

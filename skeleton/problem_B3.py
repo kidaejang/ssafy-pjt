@@ -77,7 +77,7 @@ def process_korean_literature_books():
         create_tts_file('책 제목\t' + book['제목'] + '\n 책 설명\t' + book['요약'], i)
 
     # 6.4 [ 처리 완료 메시지 출력하기 ]
-    print("처리 완료")
+    print("5개의 책 정보를 처리하고 음성 파일로 저장했습니다.")
 
 
 # 함수 실행
