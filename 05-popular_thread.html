@@ -26,6 +26,7 @@
       src: url("assets/fonts/GmarketSansTTFMedium.ttf") format("truetype");
     }
 
+    /* 기본 스타일 */
     body {
       margin: 0;
       padding: 0;
@@ -33,15 +34,17 @@
       font-family: Arial, sans-serif;
     }
 
-    /* F306: 인기 쓰레드 섹션 */
+    /* 인기 쓰레드 섹션 */
     .thread {
-      padding: 3rem 0;
+      padding: 2rem 0;
       background-color: #f8f9fa;
     }
 
+    /* 섹션 제목 가운데 정렬 */
     .popular-thread {
       width: 80%;
       margin: 0 auto 1.5rem;
+      text-align: center;
     }
 
     .section-title {
@@ -52,24 +55,16 @@
     }
 
     .section-subtitle {
-      font-size: 1rem;
+      font-size: 0.9rem;
       color: #777;
       font-weight: normal;
       margin-bottom: 1.5rem;
     }
 
-    /* 카드 목록 너비 */
+    /* 카드 목록 */
     .thread-container {
       width: 80%;
       margin: 0 auto;
-    }
-
-    /* 카드 이미지 */
-    .thread-img {
-      display: block;
-      width: 100%;
-      height: 200px;
-      object-fit: cover;
     }
 
     /* 카드 */
@@ -83,38 +78,48 @@
       background-color: #fff;
     }
 
-    /* 카드 본문 */
+    /* 카드 이미지 높이 고정 */
+    .thread-img {
+      display: block;
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    /* 카드 본문 가운데 정렬 */
     .thread-card .card-body {
       display: flex;
       flex-direction: column;
       flex: 1;
-      padding: 1.25rem;
+      padding: 0.8rem;
+      text-align: center;
     }
 
     .thread-card .card-title {
       font-family: "GmarketSansTTFMedium", sans-serif;
-      font-size: 1.1rem;
+      font-size: 0.9rem;
       font-weight: 700;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.5rem;
     }
 
     .thread-card .card-text {
-      font-size: 0.9rem;
+      font-size: 0.75rem;
       line-height: 1.7;
       color: #666;
+      margin-bottom: 0.7rem;
     }
 
-    /* 저자 및 도서 정보 */
+    /* 카드 하단 작성자 및 도서 정보 */
     .thread-footer {
       margin-top: auto;
-      padding-top: 1rem;
-      border-top: 1px solid #eee;
-      font-size: 0.85rem;
+      padding-top: 0.5rem;
+      font-size: 0.7rem;
       line-height: 1.8;
+      text-align: center;
     }
 
     .thread-author {
-      color: #555;
+      color: #777;
     }
 
     .thread-book {
@@ -122,28 +127,31 @@
       font-weight: 700;
     }
 
-    /* 페이지 번호 */
+    /* Pagination */
     .thread .pagination .page-link {
       border: none;
-      background: transparent;
-      color: #555;
-      margin: 0 0.2rem;
+      background-color: transparent;
+      color: #333;
       box-shadow: none;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.5rem;
     }
 
-    /* 활성 페이지 */
+    /* 활성화된 페이지 */
     .thread .pagination .page-item.active .page-link {
       color: #fe4a51;
-      background: transparent;
+      background-color: transparent;
+      border: none;
       font-weight: 700;
     }
 
+    /* 비활성 페이지 */
     .thread .pagination .page-item.disabled .page-link {
       color: #bbb;
-      background: transparent;
+      background-color: transparent;
     }
 
-    /* 모바일 화면 */
+    /* 모바일: 576px 미만 */
     @media (max-width: 575.98px) {
       .popular-thread,
       .thread-container {
@@ -155,7 +163,23 @@
       }
 
       .section-subtitle {
+        font-size: 0.8rem;
+      }
+
+      .thread-img {
+        height: 200px;
+      }
+
+      .thread-card .card-title {
+        font-size: 1rem;
+      }
+
+      .thread-card .card-text {
         font-size: 0.85rem;
+      }
+
+      .thread-footer {
+        font-size: 0.8rem;
       }
     }
   </style>
@@ -166,6 +190,7 @@
   <!-- F306: 인기 쓰레드 -->
   <section class="thread">
 
+    <!-- 제목 -->
     <div class="popular-thread">
       <h3 class="section-title">지금 이 쓰레드</h3>
       <h3 class="section-subtitle">
@@ -173,9 +198,9 @@
       </h3>
     </div>
 
-    <!-- Bootstrap Grid -->
+    <!-- 카드 6개 -->
     <div class="thread-container">
-      <div class="row g-4">
+      <div class="row g-3">
 
         <!-- 카드 1 -->
         <div class="col-12 col-sm-4">
@@ -183,21 +208,20 @@
             <img
               src="assets/threads/img1.jpg"
               class="card-img-top thread-img"
-              alt="인기 쓰레드 이미지 1"
+              alt="쓰레드 이미지 1"
             >
-
             <div class="card-body">
-              <h5 class="card-title">책을 읽는다는 것</h5>
-
+              <h5 class="card-title">
+                흔들리는 바람 속에서도 멈추지 않는 용기
+              </h5>
               <p class="card-text">
-                책을 읽는 시간은 다른 사람의 생각과 경험을
-                만나는 시간입니다. 문장 하나가 새로운 관점을
-                만들어 주기도 합니다.
+                언제부터일까 삶의 무게가 나를 덮어오기 시작했다.
+                무심코 읽은 이 책은 내게 용기의 씨앗을 심어주었다.
               </p>
-
               <div class="thread-footer">
-                <div class="thread-author">작성자: 독서하는 사람</div>
-                <div class="thread-book">도서: 책 읽기의 힘</div>
+                <span class="thread-author">김수민</span>
+                |
+                <span class="thread-book">바람을 걸어가는 아이</span>
               </div>
             </div>
           </div>
@@ -209,21 +233,20 @@
             <img
               src="assets/threads/img2.jpg"
               class="card-img-top thread-img"
-              alt="인기 쓰레드 이미지 2"
+              alt="쓰레드 이미지 2"
             >
-
             <div class="card-body">
-              <h5 class="card-title">나만의 문장을 만드는 법</h5>
-
+              <h5 class="card-title">
+                짧은 연필과 한 권의 책을 들고 와서
+              </h5>
               <p class="card-text">
-                좋은 글을 쓰려면 먼저 많이 읽고 기록하는
-                습관이 필요합니다. 일상의 작은 생각도 기록하면
-                멋진 이야기의 시작이 됩니다.
+                내 작은 꿈도 조금씩 성장해 가고 있음을 느낀다.
+                글을 적고 생각을 정리하는 시간이 소중하다.
               </p>
-
               <div class="thread-footer">
-                <div class="thread-author">작성자: 문장수집가</div>
-                <div class="thread-book">도서: 글쓰기의 발견</div>
+                <span class="thread-author">박지훈</span>
+                |
+                <span class="thread-book">나만의 작은 불씨</span>
               </div>
             </div>
           </div>
@@ -235,44 +258,45 @@
             <img
               src="assets/threads/img3.jpg"
               class="card-img-top thread-img"
-              alt="인기 쓰레드 이미지 3"
+              alt="쓰레드 이미지 3"
             >
-
             <div class="card-body">
-              <h5 class="card-title">오늘도 한 페이지</h5>
-
+              <h5 class="card-title">
+                인공지능 문제 해결자로 성장하는 도전
+              </h5>
               <p class="card-text">
-                하루에 한 페이지라도 꾸준히 읽어 보세요.
-                작은 습관이 쌓이면 어느새 책 한 권을
-                완독한 자신을 발견할 수 있습니다.
+                기술이 발전할수록 사람의 마음과 문제를
+                깊이 고민하고 해결하는 능력이 중요해진다.
               </p>
-
               <div class="thread-footer">
-                <div class="thread-author">작성자: 매일독서</div>
-                <div class="thread-book">도서: 습관의 힘</div>
+                <span class="thread-author">박현민</span>
+                |
+                <span class="thread-book">Mastering AI</span>
               </div>
             </div>
           </div>
         </div>
 
-        
         <!-- 카드 4 -->
         <div class="col-12 col-sm-4">
           <div class="card thread-card">
             <img
               src="assets/threads/img4.jpg"
               class="card-img-top thread-img"
-              alt="인기 쓰레드 이미지 4"
+              alt="쓰레드 이미지 4"
             >
             <div class="card-body">
-              <h5 class="card-title">사소함이 지닌 놀라운 힘</h5>
+              <h5 class="card-title">
+                사소함이 지닌 놀라운 힘
+              </h5>
               <p class="card-text">
-                작은 행동 하나가 쌓이면 일상에 큰 변화를
-                만들어 낼 수 있습니다.
+                작은 행동 하나가 쌓이면 일상에 변화를 만든다.
+                오늘의 작은 시작을 소중하게 생각해 보자.
               </p>
               <div class="thread-footer">
-                <div class="thread-author">작성자: 이윤서</div>
-                <div class="thread-book">도서: 작은 시작</div>
+                <span class="thread-author">이윤서</span>
+                |
+                <span class="thread-book">작은 시작, 큰 기적</span>
               </div>
             </div>
           </div>
@@ -284,17 +308,20 @@
             <img
               src="assets/threads/img5.jpg"
               class="card-img-top thread-img"
-              alt="인기 쓰레드 이미지 5"
+              alt="쓰레드 이미지 5"
             >
             <div class="card-body">
-              <h5 class="card-title">상상의 나래를 넘어 책으로</h5>
+              <h5 class="card-title">
+                상상의 나래를 넘어 책으로
+              </h5>
               <p class="card-text">
-                책 속의 이야기는 새로운 상상과 생각을
-                시작하게 해 줍니다.
+                자신의 일상을 빛나는 이야기로 고민하는
+                사람들에게는 언제나 새로운 길이 열린다.
               </p>
               <div class="thread-footer">
-                <div class="thread-author">작성자: 최민정</div>
-                <div class="thread-book">도서: 다시 피어나는 꽃처럼</div>
+                <span class="thread-author">최민정</span>
+                |
+                <span class="thread-book">다시 피어나는 꽃처럼</span>
               </div>
             </div>
           </div>
@@ -306,17 +333,20 @@
             <img
               src="assets/threads/img6.jpg"
               class="card-img-top thread-img"
-              alt="인기 쓰레드 이미지 6"
+              alt="쓰레드 이미지 6"
             >
             <div class="card-body">
-              <h5 class="card-title">어려움 속에서도 나아가는 용기</h5>
+              <h5 class="card-title">
+                어려움 속에서도 나아가는 용기
+              </h5>
               <p class="card-text">
-                어려운 순간에도 포기하지 않고 한 걸음씩
-                나아가는 태도가 중요합니다.
+                모든 상황이 힘들더라도 포기하지 않는 순간들이
+                이어지면 더 나은 미래를 만들 수 있다.
               </p>
               <div class="thread-footer">
-                <div class="thread-author">작성자: 김우진</div>
-                <div class="thread-book">도서: 용기의 발견</div>
+                <span class="thread-author">정우진</span>
+                |
+                <span class="thread-book">거꾸로 흐르는 강물</span>
               </div>
             </div>
           </div>
@@ -328,12 +358,6 @@
     <!-- Pagination -->
     <nav aria-label="페이지 이동">
       <ul class="pagination justify-content-center mt-4">
-
-        <li class="page-item disabled">
-          <a class="page-link" href="#" aria-label="이전 페이지">
-            &laquo;
-          </a>
-        </li>
 
         <li class="page-item active" aria-current="page">
           <a class="page-link" href="#">1</a>
@@ -347,12 +371,6 @@
           <a class="page-link" href="#">3</a>
         </li>
 
-        <li class="page-item">
-          <a class="page-link" href="#" aria-label="다음 페이지">
-            &raquo;
-          </a>
-        </li>
-
       </ul>
     </nav>
 
@@ -361,7 +379,7 @@
   <!-- Bootstrap JS -->
   <script
     src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-YvpcrY0t3YlHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
     crossorigin="anonymous"
   ></script>
 
