@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ThRead - 도서와 이야기를 연결하다</title>
+  <!-- [통합] Bootstrap CSS는 한 번만 불러옴 -->
+<link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+<style>
+
+/* [통합] 중복되던 폰트와 기본 스타일을 한 곳에서 관리 */
+@font-face {
+  font-family: "SBAggro_L";
+  src: url("assets/fonts/SBAggroOTF_L.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "GmarketSansTTFMedium";
+  src: url("assets/fonts/GmarketSansTTFMedium.ttf") format("truetype");
+  font-display: swap;
+}
+:root {
+  --thread-accent: #fe4a51;
+  --thread-content-width: 80%;
+}
+body {
+  margin: 0;
+  padding: 0;
+  color: #333;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+}
+/* [통합] 01-navbar 섹션 스타일 */
+.main-navbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+        background-color: transparent;
+      }
+      .navbar-brand {
+        font-family: "GmarketSansTTFMedium", sans-serif;
+        font-weight: 700;
+      }
+      .th { color: #fff; }
+      .read { color: var(--thread-accent); }
+      .main-navbar .nav-link {
+        color: #fff;
+        font-family: "SBAggro_L", sans-serif;
+      }
+      .main-navbar .nav-link:hover,
+      .main-navbar .nav-link:focus-visible {
+        color: var(--thread-accent);
+      }
+      
+      .mobile-break { display: none; }
+
+      
+      .hero-section {
+        min-height: 80vh;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #fff;
+      }
+      .hero-section img.hero-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 1;
+      }
+      .hero-overlay {
+        background: rgba(0, 0, 0, 0.5);
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1;
+      }
+      .hero-content {
+        position: relative;
+        z-index: 3;
+      }
+      .hero-title {
+        font-family: "GmarketSansTTFMedium", sans-serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        background: rgba(74, 74, 74, 0.6);
+        border-radius: 0.2rem;
+        padding: 0 1rem;
+      }
+      .hero-subtitle {
+        font-weight: 700;
+        font-size: 1.5rem;
+      }
+      .hero-subtitle .th {
+        color: #fff;
+        font-family: "GmarketSansTTFMedium", sans-serif;
+      }
+      .hero-subtitle .read {
+        color: var(--thread-accent);
+        font-family: "GmarketSansTTFMedium", sans-serif;
+      }
+      @media (max-width: 575.98px) {
+        .mobile-break { display: inline; }
+        .hero-content { width: 100%; padding: 0 0.75rem; }
+        .hero-title { font-size: 2rem; }
+        
+        .main-navbar .navbar-nav {
+          align-items: flex-end;
+          text-align: right;
+        }
+
+        .main-navbar .nav-link {
+          padding: 0.75rem 1rem;
+        }
+      }
+
+/* [통합] 02-bestseller 섹션 스타일 */
+.bestseller-container {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+      }
+      .bestseller .section-title {
+        flex: 0 0 130px;
+        margin: 0;
+        font-family: "GmarketSansTTFMedium", sans-serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+      .bestseller-carousel {
+        flex: 1;
+        min-width: 0;
+        padding: 0 1.5rem;
+      }
+      .bestseller-books {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1.5rem;
+      }
+      .bestseller-book {
+        flex: 0 0 150px;
+        width: 150px;
+        margin: 0;
+        text-align: center;
+      }
+      .bestseller-book img {
+        display: block;
+        width: 150px;
+        height: 220px;
+        object-fit: cover;
+      }
+      .bestseller-book figcaption {
+        margin-top: 0.5rem;
+        color: #777;
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+      }
+      
+      .bestseller-carousel .carousel-control-next {
+        top: 110px;
+        bottom: auto;
+        right: 0;
+        transform: translateY(-50%);
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background-color: rgba(254, 74, 81, 0.65);
+        opacity: 1;
+      }
+      .bestseller-carousel .carousel-control-next:hover,
+      .bestseller-carousel .carousel-control-next:focus-visible {
+        background-color: var(--thread-accent);
+      }
+      .bestseller-carousel .carousel-control-next-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+      }
+      @media (max-width: 575.98px) {
+        .bestseller-container {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .bestseller .section-title { flex-basis: auto; }
+        .bestseller-carousel { flex: auto; }
+      }
+
+/* [통합] 03-ai_recommendation 섹션 스타일 */
+.ai-recommendation {
+        width: 80%;
+        margin: 0 auto;
+      }
+      .ai-recommendation .section-title {
+        font-family: "GmarketSansTTFMedium";
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 0;
+      }
+      
+      .activity-highlight {
+        color: var(--thread-accent);
+        font-family: "SBAggro_L", sans-serif;
+        font-size: 1.3rem;
+      }
+
+/* [통합] 04-genre_list 섹션 스타일 */
+.genre-books {
+        width: 80%;
+        margin: 0 auto;
+      }
+
+      
+      .genre-books .section-title {
+        font-family: "GmarketSansTTFMedium", sans-serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+      }
+
+      
+      .genre-item {
+        flex: 0 0 calc((100% - 48px) / 4);
+        height: 220px;
+        min-width: 0;
+        position: relative;
+        overflow: hidden;
+        border-radius: 4px;
+      }
+
+      
+      .genre-item img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      
+      .genre-label {
+        position: absolute;
+        left: 12px;
+        bottom: 12px;
+        color: #fff;
+        font-family: "SBAggro_L", sans-serif;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      }
+
+      
+      @media (max-width: 575.98px) {
+        .genre-item {
+          flex-basis: 100%;
+          width: 100%;
+        }
+      }
+
+/* [통합] 05-popular_thread 섹션 스타일 */
+.thread {
+        width: 80%;
+        margin: 0 auto;
+      }
+
+      
+      .thread .section-title {
+        font-family: "GmarketSansTTFMedium", sans-serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+      }
+      .thread .section-subtitle {
+        color: #777;
+        font-size: 0.9rem;
+        font-weight: 400;
+      }
+
+      
+      .thread .card-img-top {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+      }
+      .thread .card-title {
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+      .thread .card-text {
+        color: #666;
+        font-size: 0.875rem;
+        line-height: 1.6;
+      }
+
+      
+      .thread .thread-meta {
+        color: #777;
+        font-size: 0.8rem;
+      }
+      .thread .book-title {
+        color: var(--thread-accent);
+      }
+
+      
+      .thread .pagination .page-link {
+        border: 0;
+        background-color: transparent;
+        color: #333;
+      }
+      
+      .thread .pagination .page-item.active .page-link {
+        border: 0;
+        background-color: transparent;
+        color: var(--thread-accent);
+      }
+/* [통합 조정] Navbar와 본문 섹션의 좌우 기준선을 80%로 통일.
+   기존 Bootstrap container의 최대 너비 제한은 해당 영역에서만 해제 */
+.main-navbar > .container,
+.bestseller > .bestseller-container {
+  width: var(--thread-content-width);
+  max-width: none;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+.ai-recommendation,
+.genre-books,
+.thread { width: var(--thread-content-width); }
+
+/* [통합 조정] 섹션 제목 폰트, 크기, 굵기 통일 */
+.bestseller .section-title,
+.ai-recommendation .section-title,
+.genre-books .section-title,
+.thread .section-title {
+  font-family: "GmarketSansTTFMedium", sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.hero-content { max-width: 100%; }
+.hero-title { overflow-wrap: break-word; }
+/* Bootstrap row의 음수 margin이 섹션 바깥으로 나가지 않도록 기존 container 패딩 유지 */
+/* [통합 조정] 기존 py-5로 섹션 위아래 간격을 통일.
+   이미지 크기, 576px 기준, 카드 하단 정렬, 모바일 메뉴 클릭 영역은 원본 유지 */
+
+
+/* [F308 추가] 예시 화면처럼 위쪽에 배치하는 로그아웃 확인창 */
+#logoutModal .modal-dialog {
+  width: calc(100% - 2rem);
+  max-width: 400px;
+  margin: 4rem auto;
+}
+#logoutModal .modal-header { border-bottom: 0; }
+#logoutModal .modal-body { padding: 0.5rem 1.5rem 2rem; }
+/* [F308 추가] 기존 사이트 강조색을 확인창 버튼에도 사용 */
+#logoutModal .logout-cancel {
+  --bs-btn-color: var(--thread-accent);
+  --bs-btn-border-color: var(--thread-accent);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--thread-accent);
+  --bs-btn-hover-border-color: var(--thread-accent);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--thread-accent);
+  --bs-btn-active-border-color: var(--thread-accent);
+}
+#logoutModal .logout-confirm {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--thread-accent);
+  --bs-btn-border-color: var(--thread-accent);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #e53c44;
+  --bs-btn-hover-border-color: #e53c44;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #e53c44;
+  --bs-btn-active-border-color: #e53c44;
+}
+
+</style>
+</head>
+<body>
+<!-- [통합] 모바일 메뉴 오른쪽 정렬 및 클릭 영역 수정 유지 -->
+<nav class="navbar navbar-expand-sm main-navbar" data-bs-theme="dark" aria-label="주 메뉴">
+      <div class="container">
+        <a class="navbar-brand" href="#home" aria-label="ThRead 홈"><span class="th">Th</span><span class="read">Read</span></a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarMenu"
+          aria-controls="navbarMenu"
+          aria-expanded="false"
+          aria-label="메뉴 열기 및 닫기"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarMenu">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="#popular-threads">쓰레드</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">도서 검색</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">마이 페이지</a></li>
+            <!-- [F308 수정] 링크 대신 버튼을 사용하고 Bootstrap Modal과 연결 -->
+            <li class="nav-item">
+              <button class="nav-link" type="button"
+                data-bs-toggle="modal" data-bs-target="#logoutModal">
+                로그아웃
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+<main>
+<!-- [통합 1] 01-navbar 콘텐츠 및 이미지 경로 유지 -->
+<section id="home" class="hero-section">
+      <img src="assets/nav/hero_image.jpg" alt="Hero Image" class="hero-img" />
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <h1 class="hero-title">
+          AI 기반 도서 분석 및<br class="mobile-break" /> 창작 지원 통합 솔루션 서비스
+        </h1>
+        <div class="hero-subtitle"><span class="th">Th</span><span class="read">Read</span></div>
+      </div>
+    </section>
+
+<!-- [통합 2] 02-bestseller 콘텐츠 및 이미지 경로 유지 -->
+<section id="bestsellers" class="bestseller py-5">
+      <div class="container bestseller-container">
+        <h3 class="section-title">베스트셀러</h3>
+        
+        <div id="bestsellerCarousel" class="carousel slide bestseller-carousel"
+          data-bs-ride="carousel" data-bs-interval="4000" data-bs-wrap="true"
+          role="region" aria-roledescription="캐러셀" aria-label="베스트셀러 도서 목록">
+          <div class="carousel-inner">
+            <div class="carousel-item active">
+              <div class="bestseller-books">
+                <figure class="bestseller-book">
+                  <img src="assets/bestsellers/img1.jpeg" alt="소년이 온다 표지" width="150" height="220" />
+                  <figcaption>소년이 온다</figcaption>
+                </figure>
+                <figure class="bestseller-book">
+                  <img src="assets/bestsellers/img2.jpeg" alt="채식주의자 표지" width="150" height="220" />
+                  <figcaption>채식주의자</figcaption>
+                </figure>
+                <figure class="bestseller-book">
+                  <img src="assets/bestsellers/img3.jpeg" alt="대온실 수리 보고서 표지" width="150" height="220" />
+                  <figcaption>대온실 수리 보고서</figcaption>
+                </figure>
+                <figure class="bestseller-book">
+                  <img src="assets/bestsellers/img4.jpeg" alt="급류 표지" width="150" height="220" />
+                  <figcaption>급류</figcaption>
+                </figure>
+              </div>
+            </div>
+            <div class="carousel-item">
+              <div class="bestseller-books">
+                <figure class="bestseller-book">
+                  <img src="assets/bestsellers/img5.jpeg" alt="시간의 계곡 표지" width="150" height="220" />
+                  <figcaption>시간의 계곡</figcaption>
+                </figure>
+                <figure class="bestseller-book">
+                  <img src="assets/bestsellers/img6.jpeg" alt="인간 실격 표지" width="150" height="220" />
+                  <figcaption>인간 실격</figcaption>
+                </figure>
+                <figure class="bestseller-book">
+                  <img src="assets/bestsellers/img7.jpeg" alt="노르웨이 숲 표지" width="150" height="220" />
+                  <figcaption>노르웨이 숲</figcaption>
+                </figure>
+                <figure class="bestseller-book">
+                  <img src="assets/bestsellers/img8.jpeg" alt="정원에 대하여 표지" width="150" height="220" />
+                  <figcaption>정원에 대하여</figcaption>
+                </figure>
+              </div>
+            </div>
+            <div class="carousel-item">
+              <div class="bestseller-books">
+                <figure class="bestseller-book">
+                  <img src="assets/bestsellers/img9.jpeg" alt="네 칼이 센가, 내 칼이 센가 표지" width="150" height="220" />
+                  <figcaption>네 칼이 센가, 내 칼이 센가</figcaption>
+                </figure>
+                <figure class="bestseller-book">
+                  <img src="assets/bestsellers/img10.jpeg" alt="새벽의 사원 표지" width="150" height="220" />
+                  <figcaption>새벽의 사원</figcaption>
+                </figure>
+                <figure class="bestseller-book">
+                  <img src="assets/bestsellers/img11.jpeg" alt="위싱 머신 표지" width="150" height="220" />
+                  <figcaption>위싱 머신</figcaption>
+                </figure>
+                <figure class="bestseller-book">
+                  <img src="assets/bestsellers/img12.jpeg" alt="모순 표지" width="150" height="220" />
+                  <figcaption>모순</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+          <button class="carousel-control-next" type="button"
+            data-bs-target="#bestsellerCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">다음 도서 목록</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+<!-- [통합 3] 03-ai_recommendation 콘텐츠 및 이미지 경로 유지 -->
+<section id="ai-recommendation" class="py-5">
+      <div class="ai-recommendation">
+        
+        <div class="row g-0 align-items-center">
+        
+        <div class="col-12 col-sm-7 d-flex flex-wrap justify-content-center align-items-center">
+          <img
+            src="assets/ai_recommendation/img1.jpeg"
+            alt="Bauhaus"
+            class="img-fluid me-3 mt-3"
+            style="max-width: 120px; min-height: 180px"
+          />
+          <img
+            src="assets/ai_recommendation/img2.jpeg"
+            alt="Mastering AI"
+            class="img-fluid me-3"
+            style="width: 140px; height: 210px"
+          />
+          <img
+            src="assets/ai_recommendation/img3.jpeg"
+            alt="Design"
+            class="img-fluid me-3 mt-3"
+            style="max-width: 120px; min-height: 180px"
+          />
+        </div>
+        
+        <div class="col-12 col-sm-5 mt-4 mt-sm-0 ps-sm-3">
+          <h3 class="mb-3 section-title">AI 추천</h3>
+          <p class="text-muted">구매 목록, 감명 깊게 읽은 도서 등</p>
+          <p class="text-muted">사용자 <span class="activity-highlight">활동 데이터 기반</span> 인공지능 도서 추천</p>
+        </div>
+        </div>
+      </div>
+    </section>
+
+<!-- [통합 4] 04-genre_list 콘텐츠 및 이미지 경로 유지 -->
+<section id="genre-books" class="genre-books py-5">
+      
+      <h3 class="section-title text-center mb-4">장르별 도서 목록</h3>
+      
+      
+      <div class="genre-grid d-flex flex-wrap gap-3">
+        <div class="genre-item">
+          <img src="assets/genre/travel.jpg" alt="여행 장르 대표 이미지" />
+          <span class="genre-label">여행</span>
+        </div>
+        <div class="genre-item">
+          <img src="assets/genre/baby.jpg" alt="육아 장르 대표 이미지" />
+          <span class="genre-label">육아</span>
+        </div>
+        <div class="genre-item">
+          <img src="assets/genre/art.jpg" alt="예술 장르 대표 이미지" />
+          <span class="genre-label">예술</span>
+        </div>
+        <div class="genre-item">
+          <img src="assets/genre/history.jpg" alt="역사 장르 대표 이미지" />
+          <span class="genre-label">역사</span>
+        </div>
+        <div class="genre-item">
+          <img src="assets/genre/economy.jpg" alt="경제 장르 대표 이미지" />
+          <span class="genre-label">경제</span>
+        </div>
+        <div class="genre-item">
+          <img src="assets/genre/philosophy.jpg" alt="철학 장르 대표 이미지" />
+          <span class="genre-label">철학</span>
+        </div>
+        <div class="genre-item">
+          <img src="assets/genre/natural_science.jpg" alt="자연과학 장르 대표 이미지" />
+          <span class="genre-label">자연과학</span>
+        </div>
+        <div class="genre-item">
+          <img src="assets/genre/health.jpg" alt="건강 장르 대표 이미지" />
+          <span class="genre-label">건강</span>
+        </div>
+        <div class="genre-item">
+          <img src="assets/genre/youth.jpg" alt="청소년 장르 대표 이미지" />
+          <span class="genre-label">청소년</span>
+        </div>
+        <div class="genre-item">
+          <img src="assets/genre/romance.jpg" alt="로맨스 장르 대표 이미지" />
+          <span class="genre-label">로맨스</span>
+        </div>
+      </div>
+    </section>
+
+<!-- [통합 5] 05-popular_thread 콘텐츠 및 이미지 경로 유지 -->
+<section id="popular-threads" class="thread py-5 bg-light">
+      
+      <div class="popular-thread text-center mb-4">
+        <h3 class="section-title">지금 이 쓰레드</h3>
+        <h3 class="section-subtitle">최근 사람들이 많이 공감한 게시글입니다</h3>
+      </div>
+      
+      <div class="container-fluid">
+        <div class="row g-4">
+          
+          
+          <div class="col-12 col-sm-4 d-flex">
+            <article class="card h-100 w-100">
+              <img src="assets/threads/img1.jpg" class="card-img-top" alt="흔들리는 바람 속에서도 멈추지 않는 용기 게시글 대표 이미지" />
+              
+              <div class="card-body d-flex flex-column text-center">
+                <h4 class="card-title">흔들리는 바람 속에서도 멈추지 않는 용기</h4>
+                <p class="card-text">언젠가부터 삶의 무게가 나를 짓누르기 시작했다. 무심코 펼친 이 책은 그런 내게 용기의 씨앗을 심어주었다.</p>
+                
+                <p class="thread-meta mt-auto mb-0 pt-3">
+                  김소민 | <span class="book-title">바람을 걸어가는 아이</span>
+                </p>
+              </div>
+            </article>
+          </div>
+          
+          <div class="col-12 col-sm-4 d-flex">
+            <article class="card h-100 w-100">
+              <img src="assets/threads/img2.jpg" class="card-img-top" alt="꿈은 언제나 현실이 될 준비를 하고 있다 게시글 대표 이미지" />
+              
+              <div class="card-body d-flex flex-column text-center">
+                <h4 class="card-title">꿈은 언제나 현실이 될 준비를 하고 있다</h4>
+                <p class="card-text">내 작은 꿈도 조금씩 성장해 가고 있음을 느끼고, 감사하게 되었다.</p>
+                
+                <p class="thread-meta mt-auto mb-0 pt-3">
+                  박지후 | <span class="book-title">내 안의 작은 불씨</span>
+                </p>
+              </div>
+            </article>
+          </div>
+          
+          <div class="col-12 col-sm-4 d-flex">
+            <article class="card h-100 w-100">
+              <img src="assets/threads/img3.jpg" class="card-img-top" alt="인공지능 문제 해결자로 성장하는 로드맵 게시글 대표 이미지" />
+              
+              <div class="card-body d-flex flex-column text-center">
+                <h4 class="card-title">인공지능 문제 해결자로 성장하는 로드맵</h4>
+                <p class="card-text">기술적인 지식뿐만 아니라 창의적인 문제 해결 접근법과 꾸준한 학습의 중요성을 배웠다.</p>
+                
+                <p class="thread-meta mt-auto mb-0 pt-3">
+                  박현우 | <span class="book-title">Mastering AI</span>
+                </p>
+              </div>
+            </article>
+          </div>
+          
+          <div class="col-12 col-sm-4 d-flex">
+            <article class="card h-100 w-100">
+              <img src="assets/threads/img4.jpg" class="card-img-top" alt="사소함이 지닌 놀라운 힘 게시글 대표 이미지" />
+              
+              <div class="card-body d-flex flex-column text-center">
+                <h4 class="card-title">사소함이 지닌 놀라운 힘</h4>
+                <p class="card-text">작은 행동 하나, 간단한 대화 한마디가 얼마나 큰 변화를 만들어 낼 수 있는지 새롭게 생각하게 되었다.</p>
+                
+                <p class="thread-meta mt-auto mb-0 pt-3">
+                  이윤서 | <span class="book-title">작은 시작, 큰 기적</span>
+                </p>
+              </div>
+            </article>
+          </div>
+          
+          <div class="col-12 col-sm-4 d-flex">
+            <article class="card h-100 w-100">
+              <img src="assets/threads/img5.jpg" class="card-img-top" alt="상실의 아픔을 넘어 빛으로 게시글 대표 이미지" />
+              
+              <div class="card-body d-flex flex-column text-center">
+                <h4 class="card-title">상실의 아픔을 넘어 빛으로</h4>
+                <p class="card-text">자신을 잃지 않는 법이 무엇인지 고민하는 사람들에게 권하고 싶은 책.</p>
+                
+                <p class="thread-meta mt-auto mb-0 pt-3">
+                  최민정 | <span class="book-title">다시 피어나는 꽃처럼</span>
+                </p>
+              </div>
+            </article>
+          </div>
+          
+          <div class="col-12 col-sm-4 d-flex">
+            <article class="card h-100 w-100">
+              <img src="assets/threads/img6.jpg" class="card-img-top" alt="아이러니 속에서 피어나는 희망 게시글 대표 이미지" />
+              
+              <div class="card-body d-flex flex-column text-center">
+                <h4 class="card-title">아이러니 속에서 피어나는 희망</h4>
+                <p class="card-text">모든 상황이 뒤틀리고 예상과 어긋나는 순간들이 이어지지만 그 속에서 발견하는 희망의 이야기가 마음에 남았다.</p>
+                
+                <p class="thread-meta mt-auto mb-0 pt-3">
+                  정유진 | <span class="book-title">거꾸로 흐르는 강물</span>
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+      
+      <nav aria-label="인기 쓰레드 페이지 선택">
+        <ul class="pagination justify-content-center mt-4 mb-0">
+          <li class="page-item active">
+            <a class="page-link" href="#" aria-current="page" aria-label="1페이지">1</a>
+          </li>
+          <li class="page-item"><a class="page-link" href="#" aria-label="2페이지">2</a></li>
+          <li class="page-item"><a class="page-link" href="#" aria-label="3페이지">3</a></li>
+        </ul>
+      </nav>
+    </section>
+</main>
+
+<!-- [F308 추가] main/Navbar 바깥에 배치하여 상위 요소의 레이어 간섭 방지.
+     backdrop=true로 확인창 바깥 클릭을 허용하고, keyboard=true로 Esc 닫기도 허용 -->
+<div class="modal fade" id="logoutModal" tabindex="-1"
+  aria-labelledby="logoutModalTitle" aria-describedby="logoutModalMessage"
+  aria-hidden="true" data-bs-backdrop="true" data-bs-keyboard="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title visually-hidden" id="logoutModalTitle">로그아웃 확인</h2>
+        <!-- [F308 추가] 오른쪽 위 X 버튼: 클릭하면 확인창 닫기 -->
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p id="logoutModalMessage" class="text-muted mb-4">정말 로그아웃 하시겠습니까?</p>
+        <div class="d-flex justify-content-center gap-2">
+          <!-- [F308 추가] 두 버튼 모두 Bootstrap dismiss 속성으로 닫기 -->
+          <button type="button" class="btn logout-cancel px-4" data-bs-dismiss="modal">취소</button>
+          <button type="button" class="btn logout-confirm px-4" data-bs-dismiss="modal">로그아웃</button>
+        </div>
+        <!-- 실제 로그인 세션 종료는 백엔드 연동 시 별도로 구현 -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- [통합] Collapse/Carousel을 위한 Bootstrap JS는 한 번만 불러옴 -->
+<script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+</body>
+</html>
