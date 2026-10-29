@@ -1,77 +1,190 @@
-# 04-pjt: AI 기반 도서 분석과 창작 지원 통합 솔루션 서비스 (인증 페이지 구현)
+## 개요
 
-## 1. 프로젝트 개요
-본 프로젝트는 **Django의 Model, Form, Authentication System**을 활용하여 도서 데이터를 관리(CRUD)하고 사용자 인증 기능을 제공하는 웹 애플리케이션(`ThRead`)을 구축하는 프로젝트입니다.  
-더불어 심화 과제로 **커스텀 User 모델 확장(독서 성향 데이터 수집)**, **개인 프로필 페이지**, 그리고 **위키피디아 API 및 생성형 AI(`gpt-5-nano`)를 연동한 작가 정보 자동 생성 기능**까지 모두 구현하였습니다.
+1. 프로젝트명: ThRead - 회원 인증 및 AI 작가 정보 제공 도서 관리 서비스
+2. 프로젝트 목표: Django Model·ORM, Form, Authentication System을 활용하여 회원 관리와 도서 CRUD를 구현하고, Wikipedia API와 생성형 AI를 연동하여 작가 소개 및 대표작 정보를 제공하기
+3. 진행일자: 2026.10.29
+4. 팀원: 미기재
 
-### 개발 환경 및 기술 스택
-* **언어 및 프레임워크**: Python 3.11, Django 5.2
-* **프론트엔드**: HTML5, CSS3, Bootstrap 5.3
-* **외부 API 및 라이브러리**:
-  * Wikipedia REST API (`requests`)
-  * SSAFY GMS API (`openai`, 모델: `gpt-5-nano`)
+## 구현 내용 (학습한 내용)
 
----
+1. 학습한 기본 문법
 
-## 2. 주요 구현 기능
+    1. Django ORM으로 도서 조회하기
 
-### 2.1 프로젝트 공통 및 비기능적 요구사항 (`F401`, `NF401`, `NF402`)
-* **공통 레이아웃 (`base.html`)**: Bootstrap 5.3을 적용한 반응형 상단 네비게이션 바를 구성하고, 사용자의 로그인 여부(`request.user.is_authenticated`)에 따라 메뉴(`LOGIN/SIGNUP` vs `CREATE/MY PROFILE/LOGOUT`)가 동적으로 변경되도록 구현하였습니다.
-* **유지보수가 용이한 URL 분리 (`NF401`)**: `app_name`과 `name`을 지정하고 템플릿에서 `{% url %}` 태그를 활용하여 URL 변경 시에도 유지보수가 쉽도록 설계하였습니다.
-* **HTTP Method 접근 제어 (`NF402`)**: `@require_http_methods`, `@require_POST`, `@require_safe` 데코레이터를 각 view 함수에 적용하여 허용된 HTTP Method로만 요청이 처리되도록 보안을 강화하였습니다.
+        ```python
+        books = Book.objects.all()
+        book = get_object_or_404(Book, pk=pk)
+        ```
 
-### 2.2 사용자 인증 및 회원 관리 (`accounts` 앱: `F402`, `F403`, `F406`~`F411`)
-* **커스텀 User 모델 (`F402`, `F418`)**: `AbstractUser`를 상속받아 성별(`gender`), 나이(`age`), 주간 평균 독서 시간(`weekly_reading_hours`), 연간 독서량(`annual_reading_amount`), 관심 장르(`interested_genres`) 필드를 확장하였습니다.
-* **회원가입 및 다중 선택 Form (`F403`, `F408`, `F418`)**:
-  * `CustomUserCreationForm`에서 `MultipleChoiceField`와 `CheckboxSelectMultiple` 위젯을 사용하여 관심 장르를 복수 선택할 수 있도록 구현했습니다.
-  * 선택된 장르 리스트를 쉼표(`,`)로 연결(`','.join()`)하여 DB에 저장하고, 가입 완료 즉시 자동 로그인(`auth_login`)이 이루어지도록 처리했습니다.
-* **로그인 및 로그아웃 (`F406`, `F407`)**: `AuthenticationForm`을 통한 세션 생성 및 `POST` 요청 기반의 안전한 로그아웃을 구현하였습니다.
-* **회원정보 수정 (`F409`, `F418`)**: `CustomUserChangeForm`에서 일반 사용자가 접근하면 안 되는 비밀번호 필드를 숨기고(`password = None`), 기존에 저장된 관심 장르 문자열을 리스트로 분리해 초기 선택값(`initial`)으로 유지되도록 구현하였습니다.
-* **비밀번호 변경 (`F411`)**: `PasswordChangeForm`으로 비밀번호를 변경한 직후 `update_session_auth_hash(request, user)`를 호출하여 변경 후 강제 로그아웃되지 않도록 세션을 유지했습니다.
-* **개인 프로필 페이지 및 회원탈퇴 (`F410`, `F419`)**: 사용자별 프로필 페이지(`/accounts/profile/<username>/`)에서 독서 성향 및 기본 정보를 확인하고, 해당 페이지 내에서 회원정보 수정 및 `POST` 방식의 회원탈퇴를 수행하도록 연결하였습니다.
+        `all()`로 전체 도서를 조회하고, `get_object_or_404()`로 특정 도서를 가져옵니다. 해당 도서가 없으면 404 응답을 반환합니다.
 
-### 2.3 도서 관리 및 AI 작가 정보 생성 (`books` 앱: `F404`, `F405`, `F412`~`F417`)
-* **도서 모델 및 유효성 검증 (`F404`, `F405`)**:
-  * 제목(`title`), 설명(`description`), 회원 리뷰 평점(`customer_review_rank`), 저자(`author`), 작가 정보(`author_info`), 작가 대표작(`author_works`) 필드를 구성했습니다.
-  * 평점 필드에 `MinValueValidator(1)`, `MaxValueValidator(10)`와 폼 검증을 이중 적용하여 1~10점 사이의 평점만 등록되도록 제한하였습니다.
-* **도서 CRUD (`F412`~`F416`)**:
-  * 전체 도서 목록 조회(`index`), 단일 도서 상세 조회(`detail`), 로그인한 사용자만 접근 가능한(`@login_required`) 도서 등록(`create`), 수정(`update`), 삭제(`delete`) 기능을 구현했습니다.
-* **생성형 AI 활용 작가 정보 자동 생성 (`F417`)**:
-  * 도서 등록 시 입력받은 작가 이름으로 **위키피디아 REST API**를 호출해 요약 정보를 가져옵니다.
-  * 위키피디아 정보와 작가명을 바탕으로 **SSAFY GMS API(`gpt-5-nano`)**에 JSON 포맷 응답을 요청하여 대표작(`author_works`)과 작가 소개(`author_info`)를 자동 생성 및 DB에 저장합니다.
-  * 도서 상세 페이지 하단에 AI가 생성한 작가 정보와 함께 *"작가 대표작과 작가 정보는 AI가 생성한 정보로, 정확하지 않을 수 있습니다."* 안내 문구를 출력합니다.
+    2. ModelForm으로 입력값 검증 및 저장하기
 
----
+        ```python
+        form = BookForm(request.POST)
+        if form.is_valid():
+            book = form.save(commit=False)
+        ```
 
-## 3. 학습 내용 (What I Learned)
+        `is_valid()`로 입력값을 검증합니다. `save(commit=False)`는 DB에 바로 저장하지 않고 객체를 반환하므로, 작가 정보를 추가한 뒤 `book.save()`로 저장할 수 있습니다.
 
-1. **Django Custom User 모델과 인증 흐름의 이해**
-   * 프로젝트 초기 `migrate` 이전에 `AbstractUser`를 상속받은 커스텀 모델을 정의하고 `AUTH_USER_MODEL = 'accounts.User'`를 설정해야 하는 이유를 배웠습니다.
-   * `UserCreationForm`과 `UserChangeForm` 역시 기본 User 모델을 참조하고 있으므로 반드시 커스텀 Form으로 재정의하여 사용해야 함을 익혔습니다.
-2. **Form 커스터마이징과 데이터 직렬화 처리**
-   * 다중 체크박스(`CheckboxSelectMultiple`)로 입력받은 리스트 형태의 데이터를 단일 `CharField`에 저장하기 위해 `','.join()`으로 직렬화하고, 수정 시 다시 `.split(',')`으로 역직렬화하여 `initial` 데이터로 바인딩하는 과정을 학습했습니다.
-3. **웹 보안과 HTTP 상태 관리**
-   * 데이터 삭제(`delete`)나 로그아웃(`logout`) 등 상태를 변경하는 요청을 `GET`이 아닌 `POST`로만 제한(`@require_POST`)하고 `csrf_token`을 검증하는 것이 웹 보안(CSRF 방지)에 얼마나 중요한지 체감했습니다.
-   * 비밀번호 변경 시 세션 해시가 바뀌어 로그아웃되는 현상을 `update_session_auth_hash`로 해결하는 원리를 이해했습니다.
-4. **외부 REST API 및 LLM(생성형 AI) 연동**
-   * Python `requests` 모듈과 `openai` 라이브러리를 Django 뷰 로직과 결합하여, 사용자 입력 데이터를 외부 지식(Wikipedia) 및 AI 모델(`gpt-5-nano`)로 확장해 저장하는 파이프라인을 구축해 보았습니다.
+    3. 기존 도서 수정하기
 
----
+        ```python
+        form = BookForm(request.POST, instance=book)
+        if form.is_valid():
+            form.save()
+        ```
 
-## 4. 트러블슈팅 및 느낀 점
+        `instance`에 기존 도서를 전달하여 새 도서를 생성하지 않고 해당 도서의 정보를 수정합니다.
 
-### 트러블슈팅 (Troubleshooting)
-* **이슈 1: `PasswordChangeForm` 인자 전달 순서 오류**
-  * **현상**: 비밀번호 변경 페이지에서 폼 제출 시 유효성 검사를 통과하지 못하는 문제가 발생했습니다.
-  * **원인 및 해결**: 일반 `ModelForm`과 달리 `PasswordChangeForm`은 첫 번째 인자로 `request.user`를 받고 두 번째 인자로 `request.POST`를 받아야 한다는 점을 확인하고 인자 순서를 수정하여 해결했습니다.
-* **이슈 2: 평점 10점 초과 입력 문제**
-  * **현상**: `PositiveIntegerField`만 사용했을 때 10점을 넘어가는 숫자가 그대로 등록되었습니다.
-  * **해결**: 모델 필드에 `MinValueValidator(1)`와 `MaxValueValidator(10)`를 적용하고, `BookForm`의 NumberInput 위젯 속성(`min`, `max`)과 `clean_customer_review_rank` 메서드를 함께 작성해 프론트엔드와 백엔드 양측에서 검증하도록 개선했습니다.
-* **이슈 3: 위키피디아 및 GMS API 연동 시 작가 대표작 미출력 현상**
-  * **현상**: 도서 등록 후 상세 페이지에서 `"정보를 가져올 수 없습니다."`가 출력되거나 대표작 항목만 누락되는 현상이 있었습니다.
-  * **원인 및 해결**:
-    1. 위키피디아 API 요청 시 `User-Agent` 헤더가 없으면 차단(403)되는 문제를 발견해 헤더를 추가했습니다.
-    2. GMS API 호출 시 엔드포인트(`base_url="https://gms.ssafy.io/gmsapi/"`)를 명시하고, AI가 반환하는 JSON의 Key 이름이나 자료형(리스트 vs 문자열)이 달라질 수 있는 점을 고려해 프롬프트를 명확히 지시하고 파싱 예외 처리를 보강하여 해결했습니다.
+    4. 로그인 여부와 요청 방식 제한하기
 
-### 느낀 점
-단순한 게시판 CRUD를 넘어 실제 웹 서비스의 필수 요소인 회원 인증, 권한 제어, 프로필 관리까지 직접 연결해 보면서 Django의 전체적인 동작 흐름이 머릿속에 명확하게 정리되었습니다. 특히 심화 과제를 통해 다중 선택 폼 데이터를 가공하는 방법과 생성형 AI API를 백엔드 비즈니스 로직에 녹여내는 과정을 경험할 수 있어 매우 유익했습니다. 에러가 발생할 때마다 Traceback과 터미널 로그를 차근차근 분석하며 원인을 찾아낸 경험이 앞으로의 프로젝트에 큰 밑거름이 될 것 같습니다.
+        ```python
+        @login_required
+        @require_POST
+        def delete(request, pk):
+            book = get_object_or_404(Book, pk=pk)
+            book.delete()
+            return redirect('books:index')
+        ```
+
+        `login_required`로 로그인 여부를 확인하고, `require_POST`로 삭제 요청을 POST 방식으로 제한합니다. 목록·상세 조회에는 `require_safe`, 등록·수정에는 `require_http_methods(['GET', 'POST'])`를 사용합니다.
+
+    5. 템플릿 상속과 CSRF 토큰 사용하기
+
+        ```html
+        {% extends 'base.html' %}
+
+        {% block content %}
+          <form action="{% url 'books:create' %}" method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">제출</button>
+          </form>
+        {% endblock content %}
+        ```
+
+        공통 Navbar와 Bootstrap 설정을 가진 `base.html`을 상속합니다. POST 폼에는 CSRF 토큰을 포함하고, URL 이름을 사용하여 요청 경로를 연결합니다.
+
+    6. API 응답을 JSON으로 변환하기
+
+        ```python
+        wiki_res = requests.get(wiki_url, headers=headers, timeout=5)
+        if wiki_res.status_code == 200:
+            wiki_data = wiki_res.json()
+            wiki_summary = wiki_data.get('extract', '')
+        ```
+
+        Wikipedia API에 요청하고, 정상 응답이면 JSON의 `extract`에서 작가 요약 정보를 가져옵니다.
+
+2. 세부 수행 코드 중 어려웠던 내용과 새롭게 배운 내용
+
+    1. accounts/models.py, mypjt/settings.py - 커스텀 사용자 모델
+
+        ```python
+        class User(AbstractUser):
+            gender = models.CharField(
+                max_length=10, choices=GENDER_CHOICES,
+                blank=True, null=True, verbose_name='성별'
+            )
+        ```
+
+        ```python
+        AUTH_USER_MODEL = 'accounts.User'
+        ```
+
+        `AbstractUser`를 상속하여 기본 인증 기능을 사용하면서 성별, 나이, 주간 평균 독서 시간, 연간 독서량, 관심 장르를 추가하는 구조를 학습했습니다. 폼에서는 `get_user_model()`로 설정된 사용자 모델을 가져옵니다.
+
+    2. accounts/forms.py, accounts/views.py - 관심 장르의 리스트와 문자열 변환
+
+        ```python
+        genres = form.cleaned_data.get('interested_genres')
+        if genres:
+            user.interested_genres = ','.join(genres)
+        else:
+            user.interested_genres = ''
+        ```
+
+        회원정보 수정 시 체크박스로 선택한 장르 목록을 쉼표로 연결하여 문자열로 저장합니다. 수정 화면을 열 때에는 `split(',')`으로 다시 나누어 기존 선택 상태를 복원합니다. 선택 항목을 모두 해제한 경우에도 빈 문자열을 저장하도록 처리합니다.
+
+    3. accounts/views.py - 비밀번호 변경 후 로그인 상태 유지
+
+        ```python
+        user = form.save()
+        update_session_auth_hash(request, user)
+        ```
+
+        `PasswordChangeForm`으로 비밀번호를 변경한 뒤 세션의 인증 정보를 갱신하여 로그인 상태를 유지하는 방법을 학습했습니다.
+
+    4. books/models.py, books/forms.py - 평점 범위 검증
+
+        ```python
+        validators=[
+            MinValueValidator(1, message='평점은 최소 1점 이상이어야 합니다.'),
+            MaxValueValidator(10, message='평점은 최대 10점 이하이어야 합니다.')
+        ]
+        ```
+
+        도서 평점은 1~10점으로 제한합니다. 모델 검증기와 `clean_customer_review_rank()`로 입력값을 검사하고, 입력 위젯에도 `min`, `max` 속성을 지정했습니다.
+
+    5. books/views.py - Wikipedia와 생성형 AI 연결
+
+        ```python
+        wiki_url = f"https://ko.wikipedia.org/api/rest_v1/page/summary/{requests.utils.quote(author_name)}"
+        ```
+
+        저자 이름을 URL 인코딩하여 Wikipedia 요약을 조회한 뒤, 작가 이름과 요약을 GMS API의 `gpt-5-nano` 모델에 전달합니다. 도서 등록 과정에서 외부 데이터를 수집하고 AI 프롬프트에 연결하는 흐름을 학습했습니다.
+
+    6. books/views.py - AI 응답의 JSON 파싱
+
+        ```python
+        ai_data = json.loads(response.choices[0].message.content)
+        ```
+
+        `json.loads()`에는 응답 객체 자체가 아닌 `message.content`의 JSON 문자열을 전달해야 합니다. 모델 호출에는 `response_format={"type": "json_object"}`를 지정하고, 응답에서 작가 소개와 대표작을 추출합니다.
+
+    7. books/views.py - 응답 형식 차이와 실패 처리
+
+        ```python
+        if isinstance(book.author_works, list):
+            book.author_works = ', '.join(book.author_works)
+        ```
+
+        대표작이 리스트로 반환되면 문자열로 변환합니다. `author_works` 외에 `works`, `famous_works`, `대표작` 키도 확인합니다. AI 호출이나 응답 처리에 실패하면 대표작에는 기본 안내 문구를 저장하고, 작가 소개에는 Wikipedia 요약이 있으면 이를 사용합니다.
+
+    8. 도서 등록·수정 흐름과 현재 구현 범위
+
+        AI 정보 생성은 도서 등록 시에만 수행합니다. 수정 시에는 `BookForm`의 입력값을 저장하므로 저자를 바꾸어도 소개와 대표작이 자동으로 갱신되지 않습니다. 또한 `Book` 모델에는 작성자 필드가 없어 로그인한 사용자는 모든 도서를 수정·삭제할 수 있습니다.
+
+        실행 시에는 `requirements.txt` 설치 외에 `requests`, `openai`를 별도로 설치해야 합니다. 현재 GMS 키는 `books/views.py`에서 직접 지정하며 `.env`를 읽는 코드는 없습니다. 키 값은 이 문서에 포함하지 않았습니다.
+
+## 도서 관리 출력
+
+캡처는 실제 Django 뷰·템플릿을 브라우저에서 실행하여 촬영했습니다. 별도 테스트 DB의 예시 데이터를 사용했으며, 작가 소개·대표작은 화면 확인용 데이터로 실제 AI 호출 성공을 검증한 결과는 아닙니다.
+
+1. 도서 목록 - `/books/index/`
+
+    제목과 설명을 카드 형태로 표시하고, `Detail` 버튼으로 상세 화면에 이동합니다. 비로그인 상태에서는 `INDEX`, `LOGIN`, `SIGNUP` 메뉴를 표시합니다.
+
+    ![도서 목록](./docs/screenshots/01-books-index.png)
+
+2. 도서 상세 - `/books/<pk>/`
+
+    도서 설명, 평점, 저자, 대표작과 작가 소개를 표시합니다. AI 정보가 정확하지 않을 수 있다는 안내 문구도 함께 출력합니다. 로그인한 경우에는 수정·삭제 버튼이 추가됩니다.
+
+    ![도서 상세](./docs/screenshots/02-book-detail.png)
+
+## 회원 관리 출력
+
+1. 회원가입 - `/accounts/signup/`
+
+    기본 회원정보와 성별, 나이, 주간 평균 독서 시간, 연간 독서량, 관심 장르를 입력합니다. 회원가입이 완료되면 자동 로그인 후 도서 목록으로 이동합니다.
+
+    ![회원가입](./docs/screenshots/03-signup.png)
+
+## 느낀점
+
+Django의 모델, 폼, 뷰와 템플릿을 연결하면서 입력한 데이터가 검증·저장되고 화면에 표시되는 흐름을 정리할 수 있었습니다. 회원 인증과 요청 방식 제한을 통해 기능마다 접근 조건을 구분하는 방법도 학습했습니다.
+
+특히 관심 장르를 리스트와 문자열 사이에서 변환하고 AI 응답을 JSON으로 처리하는 과정에서 자료형을 일관되게 다루는 것이 중요하다는 점을 확인했습니다. 앞으로는 API 키 관리, 저자 수정 시 작가 정보 갱신, 작성자별 도서 수정 권한과 테스트를 보완할 수 있습니다.
