@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1 class="my-4">메인 페이지</h1>
+
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for book in books %}
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title fw-bold">{{ book.title }}</h5>
+            <p class="card-text text-secondary">{{ book.description|truncatewords:20 }}</p>
+          </div>
+          <div class="card-footer bg-transparent border-top-0">
+            <!-- 상세 페이지(F414) 링크 -->
+            <a href="{% url 'books:detail' book.pk %}" class="btn btn-outline-success btn-sm">Detail</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <p class="text-muted">등록된 도서가 없습니다. 상단의 CREATE 메뉴를 통해 첫 도서를 등록해보세요!</p>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock content %}
