@@ -75,7 +75,8 @@ def delete(request, book_pk):
     return redirect('books:index')
 
 # Thread CRUD =====================
-
+@login_required
+@require_http_methods(["GET", "POST"])
 def thread_create(request, book_pk):
     book = Book.objects.get(pk=book_pk)
 

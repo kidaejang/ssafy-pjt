@@ -1,0 +1,40 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="card">
+    <div class="card-body">
+
+      <h2 class="card-title">{{ thread.title }}</h2>
+      <hr>
+
+      <p><strong>작성자</strong> : {{ thread.user.username }}</p>
+      <p><strong>독서 날짜</strong> : {{ thread.read_date }}</p>
+      <p><strong>작성일</strong> : {{ thread.created_at|date:"Y-m-d H:i" }}</p>
+
+      <hr>
+
+      <h5>쓰레드 내용</h5>
+      <p>{{ thread.content|linebreaks }}</p>
+
+      <hr>
+
+      <p>
+        <strong>관련 도서</strong> :
+        <a href="{% url 'books:detail' thread.book.pk %}">
+          {{ thread.book.title }}
+        </a>
+      </p>
+
+      <a href="{% url 'books:detail' thread.book.pk %}"
+         class="btn btn-secondary">
+        도서 상세 페이지
+      </a>
+
+    </div>
+  </div>
+
+</div>
+{% endblock content %}
