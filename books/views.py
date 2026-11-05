@@ -126,3 +126,16 @@ def thread_delete(request, thread_pk):
     book_pk = thread.book.pk
     thread.delete()
     return redirect('books:detail', book_pk)
+
+
+@login_required
+@require_POST
+def like(request, thread_pk):
+    thread = get_object_or_404(Thread, pk=thread_pk)
+
+    if thread.like_users.filter(pk=request.user.pk).exists():
+        thread.like_users.remove(request.user)
+    else:
+        thread.like_users.add(request.user)
+
+    return redirect('books:thread_detail', thread_pk=thread.pk)
