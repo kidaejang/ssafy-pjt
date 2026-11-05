@@ -9,7 +9,7 @@
 
       <h2 class="card-title">{{ thread.title }}</h2>
       <hr>
-      
+
       <p><strong>작성자</strong> : <a href="{% url "accounts:profile" thread.user.username %}">{{ thread.user.username }}</a></p>
       <p><strong>독서 날짜</strong> : {{ thread.read_date }}</p>
       <p><strong>작성일</strong> : {{ thread.created_at|date:"Y-m-d H:i" }}</p>
