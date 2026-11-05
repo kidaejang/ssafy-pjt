@@ -1,10 +1,12 @@
 from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from .models import Book, Thread
 from .forms import BookForm, ThreadForm
 
 
 # Create your views here.
-
+@require_GET
 def index(request):
     books = Book.objects.all()
     context = {
@@ -12,12 +14,14 @@ def index(request):
     }
     return render(request, 'books/index.html', context)
 
+@login_required
+@require_http_methods(["GET", "POST"])
 def create(request):
     if request.method == 'POST':
         form = BookForm(request.POST)
 
         if form.is_valid():
-            book = form.save()
+            book = form.save(commit=False)
             book.user = request.user
             book.save()
             return redirect('books:detail', book.pk)
@@ -30,6 +34,7 @@ def create(request):
     }
     return render(request, 'books/create.html', context)
 
+@require_GET
 def detail(request, book_pk):
     book = Book.objects.get(pk=book_pk)
     threads = book.threads.all()
@@ -70,7 +75,7 @@ def thread_create(request, book_pk):
     if request.method == 'POST':
         form = ThreadForm(request.POST)
         if form.is_valid():
-            thread = form.save()
+            thread = form.save(commit=False)
             thread.book = book
             thread.user = request.user
             thread.save()

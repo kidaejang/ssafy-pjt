@@ -7,7 +7,7 @@ class Book(models.Model):
     title = models.CharField(max_length=100)
     description = models.TextField()
     rating = models.IntegerField()
-    author = models.CharFieldField(max_length=50)
+    author = models.CharField(max_length=50)
 
     # user : book 1:N
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='books')
