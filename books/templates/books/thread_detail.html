@@ -1,23 +1,58 @@
-
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container mt-4">
-
   <div class="card">
     <div class="card-body">
-
       <h2 class="card-title">{{ thread.title }}</h2>
       <hr>
 
-      <p><strong>작성자</strong> : <a href="{% url "accounts:profile" thread.user.username %}">{{ thread.user.username }}</a></p>
+      <p>
+        <strong>작성자</strong> :
+        <a href="{% url 'accounts:profile' thread.user.username %}">
+          {{ thread.user.username }}
+        </a>
+      </p>
+
       <p><strong>독서 날짜</strong> : {{ thread.read_date }}</p>
-      <p><strong>작성일</strong> : {{ thread.created_at|date:"Y-m-d H:i" }}</p>
+      <p>
+        <strong>작성일</strong> :
+        {{ thread.created_at|date:"Y-m-d H:i" }}
+      </p>
 
       <hr>
 
       <h5>쓰레드 내용</h5>
-      <p>{{ thread.content|linebreaks }}</p>
+      <div>{{ thread.content|linebreaks }}</div>
+
+      <hr>
+
+      <p>좋아요: {{ thread.like_users.count }}개</p>
+
+      {% if request.user.is_authenticated %}
+        <form
+          action="{% url 'books:like' thread.pk %}"
+          method="POST"
+          class="mb-3"
+        >
+          {% csrf_token %}
+
+          {% if request.user in thread.like_users.all %}
+            <button class="btn btn-outline-danger" type="submit">
+              좋아요 취소
+            </button>
+          {% else %}
+            <button class="btn btn-danger" type="submit">
+              좋아요
+            </button>
+          {% endif %}
+        </form>
+      {% else %}
+        <p>
+          <a href="{% url 'accounts:login' %}">
+            로그인하고 좋아요 누르기
+          </a>
+        </p>
+      {% endif %}
 
       <hr>
 
@@ -28,8 +63,10 @@
         </a>
       </p>
 
-      <a href="{% url 'books:detail' thread.book.pk %}"
-         class="btn btn-secondary">
+      <a
+        href="{% url 'books:detail' thread.book.pk %}"
+        class="btn btn-secondary"
+      >
         도서 상세 페이지
       </a>
       {% if request.user == thread.user %}
@@ -50,6 +87,4 @@
 
     </div>
   </div>
-
-</div>
 {% endblock content %}
