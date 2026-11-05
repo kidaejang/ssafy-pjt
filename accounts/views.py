@@ -95,8 +95,9 @@ def change_password(request):
 @login_required
 @require_POST
 def delete(request):
-    request.user.delete()
+    user = request.user
     auth_logout(request)
+    user.delete()
     return redirect('books:index')
 
 

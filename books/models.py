@@ -1,12 +1,19 @@
 from django.db import models
 from django.conf import settings
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 # Create your models here.
 
 class Book(models.Model):
     title = models.CharField(max_length=100)
     description = models.TextField()
-    rating = models.IntegerField()
+    rating = models.DecimalField(
+        max_digits=1, decimal_places=0,
+        validators=[
+            MinValueValidator(0),
+            MaxValueValidator(5)
+        ]
+    )
     author = models.CharField(max_length=50)
 
     # user : book 1:N
