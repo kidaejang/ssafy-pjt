@@ -46,6 +46,8 @@ def detail(request, book_pk):
 
     return render(request, 'books/detail.html', context)
 
+@login_required
+@require_http_methods(['GET', 'POST'])
 def update(request, book_pk):
     book = Book.objects.get(pk=book_pk)
 
@@ -62,8 +64,13 @@ def update(request, book_pk):
     }
     return render(request, 'books/update.html', context)
 
+@login_required
+@require_POST
 def delete(request, book_pk):
     book = Book.objects.get(pk=book_pk)
+
+    if book.user != request.user:
+        return redirect('books:index', book.pk)
     book.delete()
     return redirect('books:index')
 

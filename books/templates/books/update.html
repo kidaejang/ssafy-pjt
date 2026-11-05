@@ -1,5 +1,32 @@
 {% extends "base.html" %}
 
 {% block content %}
+<div class="container mt-4">
 
+  <h2 class="mb-4">도서 수정</h2>
+
+  <div class="card">
+    <div class="card-body">
+
+      <form action="{% url 'books:update' book.pk %}" method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-success">
+            수정 완료
+          </button>
+
+          <a href="{% url 'books:detail' book.pk %}"
+             class="btn btn-secondary">
+            취소
+          </a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>
 {% endblock content %}
