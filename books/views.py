@@ -104,6 +104,8 @@ def thread_detail(request, thread_pk):
     }
     return render(request, 'books/thread_detail.html', context)
 
+@login_required
+@require_http_methods(["GET", "POST"])
 def thread_update(request, thread_pk):
     thread = Thread.objects.get(pk=thread_pk)
 
@@ -121,6 +123,8 @@ def thread_update(request, thread_pk):
     }
     return render(request, 'books/thread_update.html', context)
 
+@login_required
+@require_POST
 def thread_delete(request, thread_pk):
     thread = Thread.objects.get(pk=thread_pk)
     book_pk = thread.book.pk

@@ -69,6 +69,22 @@
       >
         도서 상세 페이지
       </a>
+      {% if request.user == thread.user %}
+        <a href="{% url 'books:thread_update' thread.pk %}"
+          class="btn btn-warning">
+          쓰레드 수정
+        </a>
+
+        <form action="{% url 'books:thread_delete' thread.pk %}"
+              method="POST"
+              class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">
+            쓰레드 삭제
+          </button>
+        </form>
+      {% endif %}
+
     </div>
   </div>
 {% endblock content %}
