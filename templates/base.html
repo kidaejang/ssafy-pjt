@@ -35,7 +35,7 @@
 
                     {% if request.user.is_authenticated %}
                         <li class="nav-item">
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'accounts:update' %}">
                                 회원정보 수정
                             </a>
                         </li>
