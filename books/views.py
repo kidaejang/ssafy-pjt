@@ -135,7 +135,7 @@ def thread_delete(request, thread_pk):
 @login_required
 @require_POST
 def like(request, thread_pk):
-    thread = get_object_or_404(Thread, pk=thread_pk)
+    thread = Thread.objects.get(pk=thread_pk)
 
     if thread.like_users.filter(pk=request.user.pk).exists():
         thread.like_users.remove(request.user)
