@@ -17,7 +17,7 @@ import uuid
 import requests
 from django.conf import settings
 from django.core.files.base import ContentFile
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from .forms import RecommendationForm, ImageAnalysisForm, SpeechForm
 
 RECOMMEND_SYSTEM_PROMPT = '''
@@ -31,13 +31,24 @@ def recommend_form(request):
     """입력 검증만 확인하는 화면. 검증을 통과하면 저장하고 입력값을 그대로 보여줍니다."""
     # TODO [F701]
     #   1) saved = None 으로 시작한다.
+    saved = None
     #   2) POST 이면 form = RecommendationForm(request.POST) 를 만들고,
+    if request.method == 'POST':
+        form = RecommendationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            # return redirect('recommend:text')
     #      form.is_valid() 를 통과하면 saved = form.save() 로 저장한다.
     #      (검증에 실패하면 form 에 오류 메시지가 들어 있어 같은 화면에 표시된다)
     #   3) GET 이면 form = RecommendationForm() 으로 빈 폼을 만든다.
+    else:
+        form = RecommendationForm()
     #   4) context = {'title': '입력 검증', 'form': form, 'saved': saved} 를 만들어
+    context = {
+        'form': form,
+    }
     #      render(request, 'recommend/input_form.html', context) 를 반환한다.
-    pass
+    return render(request, 'recommend/input_form.html', context)
 
 
 # ---------------------------------------------------------------- F702 텍스트 추천 (제공, F709 심화 추가)
@@ -213,20 +224,72 @@ def recommend_flow(request):
     # 위의 F704, F702, F705 뷰를 이어 붙이는 모양이다.
     # TODO [F708]
     #   1) POST 이면 form = RecommendationForm(request.POST) 를 만들고,
+    if request.method == 'POST':
+        form = RecommendationForm(request.POST)
     #      is_valid() 를 통과하면 result = form.save(commit=False)
+        if form.is_valid():
+            result = form.save(commit=False)
     #   2) F704 와 같은 방법으로 '/decide-route' 를 호출해 result.route = data['route'] 를 담는다.
     #      (200 이 아니면 error.html, status=503)
-    #   3) image_base64 = '' 로 두고, result.route 가 '/images/generations' 이면
-    #      F705 와 같은 payload 로 '/images/generations' 를, 아니면
-    #      F702 와 같은 payload 로 '/chat/completions' 를 호출한다.
-    #   4) 응답 코드를 확인한다. 403 이면 rejected.html(status=403),
-    #      200 이 아니면 error.html(status=503).
-    #   5) data = response.json() 에서 이미지면 image_base64 = data['image_base64'] 를,
-    #      아니면 result.content 와 result.model_used 를 담는다.
-    #   6) result.save() 후 context 에 'title', 'result', 'image_base64' 를 담아
-    #      'recommend/recommend_flow.html' 을 반환한다.
+            payload = {'prompt': result.request_text}
+            response = requests.post(settings.PROXY_URL + '/decide-route', json=payload, timeout=180)
+
+            if response.status_code != 200:
+                context = {'user_input': result.request_text, 'status_code': response.status_code}
+                return render(request, 'recommend/error.html', context, status=503)
+
+            data = response.json()
+            result.route = data['route']
+        #   3) image_base64 = '' 로 두고, result.route 가 '/images/generations' 이면
+            image_base64 = ''
+            if result.route == '/images/generations':
+        #      F705 와 같은 payload 로 '/images/generations' 를, 아니면
+                payload = {'prompt': result.request_text}
+                response = requests.post(settings.PROXY_URL + '/images/generations', json=payload, timeout=180)
+        #      F702 와 같은 payload 로 '/chat/completions' 를 호출한다.
+            else:
+                payload = {
+                    'messages': [
+                        {'role': 'developer', 'content': RECOMMEND_SYSTEM_PROMPT},
+                        {'role': 'user', 'content': result.request_text},
+                    ],
+                    'use_tier_routing': result.use_tier_routing,     # F710
+                }
+                response = requests.post(settings.PROXY_URL + '/chat/completions', json=payload, timeout=180)        
+        #   4) 응답 코드를 확인한다. 403 이면 rejected.html(status=403),
+            if response.status_code == 403:
+                context = {'user_input': result.request_text}
+                return render(request, 'recommend/rejected.html', context, status=403)
+        #      200 이 아니면 error.html(status=503).
+            if response.status_code != 200:
+                context = {'user_input': result.request_text, 'status_code': response.status_code}
+                return render(request, 'recommend/error.html', context, status=503)
+        #   5) data = response.json() 에서 이미지면 image_base64 = data['image_base64'] 를,
+            data = response.json()
+            if result.route == '/images/generations':
+                image_base64 = data['image_base64']
+        #      아니면 result.content 와 result.model_used 를 담는다.
+            else:
+                result.content = data['content']
+                result.model_used = data.get('model_used', '')
+        #   6) result.save() 후 context 에 'title', 'result', 'image_base64' 를 담아
+            result.save()
+        #      'recommend/recommend_flow.html' 을 반환한다.
+            context = {
+                    'title': '추천 결과',
+                    'result': result,
+                    'image_base64': image_base64,
+                    'form': form
+                }
+            return render(request, 'recommend/recommend_flow.html', context)
     #   7) GET 이면 빈 폼으로 'recommend/input_form.html' 을 반환한다.
-    pass   # form 정의
+    else:
+        form = RecommendationForm()
+    context = {
+        'form': form,
+    }
+    return render(request, 'recommend/input_form.html', context)   # form 정의
+
 
 
 # ---------------------------------------------------------------- F711 TTS (심화)
