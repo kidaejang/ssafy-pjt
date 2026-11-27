@@ -64,7 +64,7 @@
 
   <!-- 댓글 작성 폼 -->
   <h4>댓글 작성</h4>
-  <form id="comment-form" method="POST" action="{% url 'books:create_comment' book.pk thread.pk %}">
+  <form id="comment-form" method="POST" action="{% url 'books:create_comment' book.pk thread.pk %}" data-book-id="{{ book.pk }}" data-thread-id="{{ thread.pk }}">
     {% csrf_token %}
     {{ comment_form.content }}
     <input type="submit" value="전송">
@@ -102,5 +102,98 @@
         .catch((error) => console.error(error))
     })
   }
+
+  const commentForm = document.querySelector('#comment-form')
+  const commentList = document.querySelector('#comment-list')
+  const csrftoken = commentForm.querySelector('[name=csrfmiddlewaretoken]').value
+
+  commentForm.addEventListener('submit', (event) => {
+    event.preventDefault()
+
+    const bookId = event.currentTarget.dataset.bookId
+    const threadId = event.currentTarget.dataset.threadId
+    const formData = new FormData(commentForm)
+
+    axios ({
+      method: 'post',
+      url: `/books/${bookId}/comment/${threadId}/create/`,
+      headers: {'X-CSRFToken': csrftoken},
+      data: formData,
+    })
+      .then((response) => {
+        const commentId = response.data.comment_id
+        const content = response.data.content
+        const username = response.data.username
+
+        if (commentId) {
+          const divTag = document.createElement('div')
+
+          divTag.setAttribute('id', `comment-${commentId}`)
+          divTag.classList.add('d-flex', 'flex-row', 'align-items-baseline', 'gap-2')
+
+          const deleteBtn = document.createElement('button')
+          deleteBtn.setAttribute('type', 'button')
+          deleteBtn.setAttribute('data-comment-id', commentId)
+          deleteBtn.classList.add('delete-comment-btn')
+          deleteBtn.textContent = "삭제"
+
+          const pTag = document.createElement('p')
+          const smallTag = document.createElement('small')
+          const aTag = document.createElement('a')
+
+          pTag.textContent = content
+          aTag.textContent = `(${username})`
+          aTag.setAttribute('href', `/accounts/profile/${username}/`)
+
+          smallTag.appendChild(aTag)
+          divTag.appendChild(pTag)
+          divTag.appendChild(smallTag)
+          divTag.appendChild(deleteBtn)
+          commentList.appendChild(divTag)
+
+          const noComments = document.querySelector('#no-comments')
+
+          if (noComments) {
+            noComments.remove()
+          }
+
+          commentForm.reset()
+        }
+      })
+      .catch((error) => {
+        console.error(error)
+      })
+  })
+
+  commentList.addEventListener('click', (event) => {
+    if (event.target.classList.contains('delete-comment-btn')) {
+      const commentId = event.target.dataset.commentId
+      const bookId = commentForm.dataset.bookId
+
+      axios ({
+        method: 'post',
+        url: `/books/${bookId}/comment/${commentId}/delete/`,
+        headers: {'X-CSRFToken': csrftoken},
+      })
+        .then((response) => {
+          if (response.data.is_deleted === true) {
+            const commentTag = document.querySelector(`#comment-${commentId}`)
+
+            commentTag.remove()
+
+            if (commentList.children.length === 0) {
+              const pTag = document.createElement('p')
+              pTag.setAttribute('id', 'no-comments')
+              pTag.textContent = '작성된 댓글이 없습니다.'
+
+              commentList.appendChild(pTag)
+            }
+          }
+        })
+        .catch((error) => {
+          console.error(error)
+        })
+    }
+  })
 </script>
 {% endblock script %}
