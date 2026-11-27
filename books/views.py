@@ -17,7 +17,14 @@ from .utils import (
 
 # Index 페이지
 def index(request):
-    return render(request, 'books/index.html')
+    books = Book.objects.all()
+    categories = Category.objects.all()
+
+    context = {
+        'books': books,
+        'categories': categories,
+    }
+    return render(request, 'books/index.html', context)
 
 # 장르별 필터링
 def filter_category(request):
@@ -119,8 +126,36 @@ def likes(request, book_pk, thread_pk):
     return JsonResponse({'is_liked': is_liked, 'likes_count': thread.likes.count()})
 
 # 쓰레드 댓글 비동기 처리
+@login_required
+@require_POST
 def create_comment(request, book_pk, thread_pk):
-    pass
+    thread = Thread.objects.get(pk=thread_pk, book_id=book_pk)
+    form = CommentForm(request.POST)
 
+    if form.is_valid():
+        comment = form.save(commit=False)
+        comment.thread = thread
+        comment.user = request.user
+        comment.save()
+        context = {
+            'comment_id': comment.pk,
+            'content': comment.content,
+            'username': comment.user.username,
+        }
+        return JsonResponse(context)
+    return JsonResponse({})
+
+@login_required
+@require_POST
 def delete_comment(request, book_pk, comment_pk):
-    pass
+    comment = Comment.objects.get(pk=comment_pk)
+
+    if request.user == comment.user:
+        comment.delete()
+        is_deleted = True
+    else:
+        is_deleted = False
+    context = {
+        'is_deleted': is_deleted,
+    }
+    return JsonResponse(context)
