@@ -107,8 +107,16 @@ def thread_delete(request, book_pk, thread_pk):
 
 
 # 쓰레드 좋아요 비동기 처리
+@require_POST
 def likes(request, book_pk, thread_pk):
-    pass
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'login required'}, status=401)
+    thread = Thread.objects.get(pk=thread_pk)
+    if thread.likes.filter(pk=request.user.pk).exists():
+        thread.likes.remove(request.user); is_liked = False
+    else:
+        thread.likes.add(request.user); is_liked = True
+    return JsonResponse({'is_liked': is_liked, 'likes_count': thread.likes.count()})
 
 # 쓰레드 댓글 비동기 처리
 def create_comment(request, book_pk, thread_pk):

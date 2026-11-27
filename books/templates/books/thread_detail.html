@@ -31,8 +31,19 @@
     <p>{{ thread.content }}</p>
   </div>
   
-  <div class="d-flex flex-row justify-content-start align-items-center gap-4">
-    <!-- 여기에 좋아요 관련 기능을 구현하시오 -->
+    <div class="d-flex flex-row justify-content-start align-items-center gap-4">
+    <p class="mb-0">좋아요 : <span id="likes-count">{{ thread.likes.count }}</span></p>
+    {% if request.user.is_authenticated %}
+      <form id="like-form">
+        {% csrf_token %}
+        {% if request.user in thread.likes.all %}
+          <input type="submit" value="좋아요 취소" class="btn btn-outline-danger">
+        {% else %}
+          <input type="submit" value="좋아요" class="btn btn-danger">
+        {% endif %}
+      </form>
+    {% endif %}
+  </div>
   <hr>
   
   <!-- 쓰레드 댓글 출력 섹션 -->
@@ -65,3 +76,31 @@
 </div>
 {% endblock content %}
 
+{% block script %}
+<script>
+  const likeForm = document.querySelector('#like-form')
+  if (likeForm) {
+    const csrftoken = likeForm.querySelector('[name=csrfmiddlewaretoken]').value
+    likeForm.addEventListener('submit', (event) => {
+      event.preventDefault()
+      axios({
+        method: 'post',
+        url: '{% url "books:likes" book.pk thread.pk %}',
+        headers: {'X-CSRFToken': csrftoken},
+      })
+        .then((response) => {
+          const btn = likeForm.querySelector('input[type=submit]')
+          if (response.data.is_liked) {
+            btn.value = '좋아요 취소'
+            btn.classList.replace('btn-danger', 'btn-outline-danger')
+          } else {
+            btn.value = '좋아요'
+            btn.classList.replace('btn-outline-danger', 'btn-danger')
+          }
+          document.querySelector('#likes-count').textContent = response.data.likes_count
+        })
+        .catch((error) => console.error(error))
+    })
+  }
+</script>
+{% endblock script %}

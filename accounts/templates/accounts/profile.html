@@ -26,7 +26,7 @@
   <div class="d-flex flex-row justify-content-between align-items-center">
     <div>
       <p>팔로우 : <span id="following-count">{{ person.followings.all|length }}</span></p>
-      <p>팔로잉 : <span id="followers-count">{{ person.followers.all|length }}</span></p>
+      <p>팔로워 : <span id="followers-count">{{ person.followers.all|length }}</span></p>
     </div>
 
     {% if request.user.is_authenticated and request.user != person %}
