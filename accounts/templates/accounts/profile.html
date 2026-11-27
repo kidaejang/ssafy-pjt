@@ -24,7 +24,22 @@
   </p>
   <hr>
   <div class="d-flex flex-row justify-content-between align-items-center">
-    팔로잉 / 팔로우
+    <div>
+      <p>팔로우 : <span id="following-count">{{ person.followings.all|length }}</span></p>
+      <p>팔로잉 : <span id="followers-count">{{ person.followers.all|length }}</span></p>
+    </div>
+
+    {% if request.user.is_authenticated and request.user != person %}
+      <form id="follow-form" data-user-id="{{ person.pk }}">
+        {% csrf_token %}
+
+        {% if request.user in person.followers.all %}
+          <input type="submit" value="언팔로우" class="btn btn-outline-success">
+        {% else %}
+          <input type="submit" value="팔로우" class="btn btn-success">
+        {% endif %}
+      </form>
+    {% endif %}
   </div>
   <hr>
   <h2>{{ person.username }}님의 쓰레드 목록</h2>
@@ -41,3 +56,50 @@
     {% endfor %}
   </ul>
 {% endblock content %}
+
+{% block script %}
+  <script>    
+    const formTag = document.querySelector('#follow-form')
+
+    if (formTag) {
+      const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value
+
+      formTag.addEventListener('submit', (event) => {
+        event.preventDefault()
+        const userId = event.currentTarget.dataset.userId
+    
+        axios({
+          method: 'post',
+          url: `/accounts/${userId}/follow/`,
+          headers: {'X-CSRFToken': csrftoken},
+        })
+          .then((response) => {
+            console.log(response.data)
+            const isFollowed = response.data.is_followed
+            const followBtn = formTag.querySelector('input[type=submit]')
+    
+            if (isFollowed === true) {
+              followBtn.value = '언팔로우'
+              followBtn.classList.remove('btn-success')
+              followBtn.classList.add('btn-outline-success')
+            } else {
+              followBtn.value = '팔로우'
+              followBtn.classList.remove('btn-outline-success')
+              followBtn.classList.add('btn-success')
+            }
+    
+            const followersCount = document.querySelector('#followers-count')
+            const followingCount = document.querySelector('#following-count')
+    
+            followersCount.textContent = response.data.followers_count
+            followingCount.textContent = response.data.following_count
+          })
+          .catch((error) => {
+            console.error(error)
+          })
+      })
+    }
+  
+  </script>
+{% endblock script %}
+
