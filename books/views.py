@@ -17,7 +17,7 @@ from .utils import (
 
 # Index 페이지
 def index(request):
-    pass
+    return render(request, 'books/index.html')
 
 # 장르별 필터링
 def filter_category(request):

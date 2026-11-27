@@ -14,6 +14,7 @@ from django.views.decorators.http import (
 )
 
 from .forms import CustomUserCreationForm, CustomUserChangeForm
+from django.http import JsonResponse
 
 
 @require_http_methods(["GET", "POST"])
@@ -70,6 +71,22 @@ def profile(request, username):
     }
     return render(request, 'accounts/profile.html', context)
 
-
+@login_required
 def follow(request, user_pk):
-    pass
+    User = get_user_model()
+    person = User.objects.get(pk=user_pk)
+
+    if person != request.user:
+        if person.followers.filter(pk=request.user.pk).exists():
+            person.followers.remove(request.user)
+            is_followed = False
+        else:
+            person.followers.add(request.user)
+            is_followed = True
+        context = {
+            'is_followed': is_followed,
+            'followers_count': person.followers.count(),
+            'following_count': person.followings.count(),
+        }
+        return JsonResponse(context)
+    return redirect('accounts:profile', person.username)
