@@ -81,7 +81,7 @@
                 ${imgHtml}
                 <div class="card-body">
                   <h5 class="card-title">${book.title}</h5>
-                  <p class="card-text">${book.description|truncatechars:180}</p>
+                  <p class="card-text">${book.description.slice(0, 180)}</p>
                   <h6 class="card-subtitle mb-2">
                     <a href="/books/${book.id}/" class="btn btn-success">Detail</a>
                   </h6>

@@ -28,7 +28,9 @@ def index(request):
 
 # 장르별 필터링
 def filter_category(request):
-    pass
+    name = request.GET.get('category')
+    books = Book.objects.filter(category__name=name) if name else Book.objects.all()
+    return JsonResponse({'books': list(books.values('id', 'title', 'description', 'cover'))})
 
 @require_safe
 def detail(request, book_pk):
