@@ -35,8 +35,14 @@ const error = ref('')
 async function load() {
   status.value = 'loading'
   try {
-    // TODO [F1102] public/data/ 에 둔 JSONL 파일을 Axios 로 받아 parseJsonl → preprocess 를 거쳐 items 에 담는다.
-    //   힌트: public/ 의 파일은 `${import.meta.env.BASE_URL}data/파일이름.jsonl` 로 요청한다.
+    const response = await axios.get(
+      `${import.meta.env.BASE_URL}data/real_estate.jsonl`,
+      { responseType: 'text' }
+    )
+
+    const rows = parseJsonl(response.data)
+    items.value = preprocess(rows)
+
     status.value = 'ready'
   } catch (e) {
     error.value = e.message

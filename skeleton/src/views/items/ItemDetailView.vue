@@ -1,4 +1,3 @@
-
 <template>
   <section class="detail-page">
     <RouterLink :to="{ name: 'ItemsList' }" class="back-link">
@@ -38,7 +37,7 @@
             <strong>{{ item.area_sq_meters?.toLocaleString() }}㎡</strong>
           </div>
 
-          <div class="info-item">
+          <div v-if="item.property_type !== '토지'" class="info-item">
             <span>건축 연도</span>
             <strong>{{ item.construction_year }}년</strong>
           </div>
@@ -48,7 +47,7 @@
             <strong>{{ item.transaction_year }}년</strong>
           </div>
 
-          <div class="info-item">
+          <div v-if="item.property_type !== '토지'" class="info-item">
             <span>거래 당시 건물 연식</span>
             <strong>{{ item.building_age_at_transaction }}년</strong>
           </div>
@@ -56,6 +55,11 @@
           <div class="info-item">
             <span>시장 성장률</span>
             <strong>{{ item.market_growth_rate }}%</strong>
+          </div>
+
+          <div class="info-item">
+            <span>㎡당 거래 가격</span>
+            <strong>{{ item.pricePerSqm?.toLocaleString() }}만원</strong>
           </div>
         </div>
       </div>
@@ -69,10 +73,7 @@
         </p>
 
         <div class="write-area">
-          <RouterLink
-            :to="{ name: 'PostWrite', params: { itemId: item.id } }"
-            class="write-btn"
-          >
+          <RouterLink :to="{ name: 'PostWrite', params: { itemId: item.id } }" class="write-btn">
             게시글 작성하기 →
           </RouterLink>
         </div>
