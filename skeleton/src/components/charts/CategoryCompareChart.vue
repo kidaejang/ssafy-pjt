@@ -1,10 +1,6 @@
 <template>
   <div>
-    <h2>분류별 비교</h2>
-    <p class="todo">
-      TODO [F1113] 분류별 항목 수 또는 지표 평균을 계산해 Chart.js 로 비교한다.
-      차트 종류는 비교에 맞게 고르고(<code>Bar</code> 대신 <code>Line</code>, <code>Pie</code> 등), 이 라이브러리를 고른 이유를 README.md 에 쓴다.
-    </p>
+    <h2>시/도별 가격 비교</h2>
     <Bar :data="data" :options="options" />
   </div>
 </template>
@@ -14,11 +10,43 @@
 import { computed } from 'vue'
 import { Bar } from 'vue-chartjs'
 import './chartjs'
+import { groupBy, mean, median } from './aggregate'
+import { plugins } from 'chart.js';
 
 const props = defineProps({ items: { type: Array, required: true } })
 
-// Chart.js data: { labels: [...], datasets: [{ label, data: [...] }] }
-const data = computed(() => ({ labels: [], datasets: [] }))
-const options = computed(() => ({}))
+// 시/도별 통계 
+const stats = computed(() => {
+  const groups = groupBy(props.items, 'province')
+
+  return Object.entries(groups)
+    .map(([province, list]) => {
+      const values = list.map((item) => item.pricePerSqm)
+      return {
+        province,
+        median: median(values),
+        mean: mean(values),
+        count: list.length
+      }
+    })
+    .sort((a, b) => b.median - a.median)
+})
+
+
+const data = computed(() => ({
+  labels: stats.value.map((stat) => stat.province),
+  datasets: [
+    { label: '중앙값', data: stats.value.map((stat) => stat.median) },
+    { label: '평균', data: stats.value.map((stat) => stat.mean) },
+  ],
+}))
+
+const options = computed(() => ({
+  indexAxis: 'y',
+  response: true,
+  plugins: {
+    title: { display: true, text: '시/도별 ㎡당 거래가격 (만원/㎡)'}
+  },
+}))
 </script>
 
