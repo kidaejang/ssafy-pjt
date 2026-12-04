@@ -19,7 +19,7 @@
     </div>
 
     <p class="total-count">
-      전체 {{ filteredItems.length.toLocaleString() }}건
+      {{ selectedCategory }} {{ filteredItems.length.toLocaleString() }}건
     </p>
 
     <!-- F1105: 부동산 목록 -->
