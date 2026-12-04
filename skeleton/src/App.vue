@@ -59,7 +59,7 @@ const posts = ref(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]'))
 watch(posts, (v) => localStorage.setItem(STORAGE_KEY, JSON.stringify(v)), { deep: true })
 
 function createPost(post) {
-  // TODO [F1110] PostWriteView 가 보낸 게시글(post)을 posts 에 추가한다.
+  posts.value.unshift(post)
 }
 
 function addComment({ postId, content }) {
