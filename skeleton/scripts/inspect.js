@@ -1,5 +1,6 @@
 import fs from 'fs'
 import { parseJsonl, preprocess } from '../src/utils/preprocess.js'
+import { groupBy, mean, median } from '../src/components/charts/aggregate.js'
 
 const text = fs.readFileSync('public/data/real_estate.jsonl', 'utf-8')
 const rows = parseJsonl(text)
@@ -147,3 +148,13 @@ const items = preprocess(rows)
 console.log('전처리 후:', items.length)
 console.log(items[0])
 console.log('district 개수:', Object.keys(countValues(items, 'district')).length)
+
+// ===== 집계 함수 테스트 =====
+console.log(median([1, 2, 3]))         // 2
+console.log(median([1, 2, 3, 4]))      // 2.5
+console.log(median([1, 2, 3, 4, 5]))   // 3
+console.log(mean([1, 2, 3, 4]))        // 2.5
+
+const byProvince = groupBy(items, 'province')
+console.log(Object.keys(byProvince).length)   // 17
+console.log(byProvince['서울'].length)         // 1824
