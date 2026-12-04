@@ -3,10 +3,10 @@
     <div class="hero">
       <span class="hero-label">REAL ESTATE DATA PLATFORM</span>
 
-      <h1>데이터로 읽는 부동산,<br>더 넓은 시야.</h1>
+      <h1>집을 보다,<br>시장을 읽다.</h1>
 
       <p>
-        부동산 거래 정보부터 시장 흐름까지<br>ZIP Insight에서 한 눈에 확인하세요.
+        부동산 거래 정보부터 시장 흐름까지<br>ZIP.DoO에서 데이터로 부동산을 이해하세요.
       </p>
 
       <div class="hero-buttons">
@@ -16,7 +16,7 @@
     </div>
 
     <div class="services">
-      <h2>ZIP Insight와 함께</h2>
+      <h2>ZIP.DoO의 주요 서비스</h2>
 
       <div class="service-grid">
         <RouterLink :to="{ name: 'ItemsList' }" class="service-card">
@@ -41,7 +41,7 @@
     </div>
 
     <footer class="footer">
-      ZIP Insight · SSAFY 11-pjt
+      ZIP.DoO · SSAFY 11-pjt
       <p>본 서비스는 교육용 데이터셋을 기반으로 제작되었습니다.</p>
     </footer>
   </section>
@@ -60,7 +60,11 @@ defineProps({
 <style scoped>
 .hero {
   padding: 80px 48px;
-  background-color: #f0f5f3;
+  background-color: linear-gradient(
+    120deg,
+    #f0f5f3 0%,
+    #e1ebe6 100%
+  );
   border-radius: 20px;
   margin-top: 16px;
 }
@@ -73,11 +77,12 @@ defineProps({
 }
 
 .hero h1 {
-  font-size: 48px;
-  line-height: 1.4;
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.25;
   color: #183b36;
   margin: 20px 0;
-  letter-spacing: -2px;
+  letter-spacing: -2.5px;
 }
 
 .hero p {
@@ -137,7 +142,8 @@ defineProps({
 }
 
 .service-card {
-  display: block;
+  display: flex;
+  flex-direction: column;
   padding: 28px;
   border: 1px solid #dfe7e3;
   border-radius: 12px;
@@ -171,7 +177,8 @@ defineProps({
 
 .service-link {
   display: block;
-  margin-top: 24px;
+  margin-top: auto;
+  padding-top: 24px;
   color: #234d40;
   font-size: 14px;
   font-weight: 600;
