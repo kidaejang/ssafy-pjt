@@ -1,6 +1,6 @@
 <template>
   <nav class="navbar">
-    <RouterLink class="logo" :to="{ name: 'Landing' }">ZIP Insight</RouterLink>
+    <RouterLink class="logo" :to="{ name: 'Landing' }">ZIP.DoO</RouterLink>
     <div class="nav-menu">
       <RouterLink  :to="{ name: 'ItemsList' }">거래 정보</RouterLink>
       <RouterLink :to="{ name: 'Insights' }">시장 분석</RouterLink>

@@ -63,7 +63,23 @@ function createPost(post) {
 }
 
 function addComment({ postId, content }) {
-  // TODO [F1112] postId 게시글의 comments 에 댓글을 추가한다.
+  const post = posts.value.find((post) => {
+    return String(post.id) === String(postId)
+  })
+
+  if (!post || !content.trim()) return
+
+  if (!Array.isArray(post.comments)) {
+    post.comments = []
+  }
+
+  const comment = {
+    id: crypto.randomUUID(),
+    content: content.trim(),
+    createdAt: new Date().toISOString(),
+  }
+
+  post.comments.push(comment)
 }
 
 // ---------------------------------------------------------------- View 별로 내려 줄 props
