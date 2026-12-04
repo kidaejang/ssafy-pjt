@@ -1,38 +1,159 @@
-# check
+# 11-pjt
 
-This template should help get you started developing with Vue 3 in Vite.
 
-## Recommended IDE Setup
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## 1. 데이터 준비
 
-## Recommended Browser Setup
+### 1.1 데이터셋 선택 (F1101)
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+- **선택한 데이터셋:** 한국 부동산 데이터셋 (`real_estate.jsonl`)
+    - 국내 부동산 데이터 10,000건(JSONL)
+- **선택 이유**
+  부동산 가격은 지역, 유형, 면적, 연식, 거래 시점 등 여러 요인에 따라 크게 달라진다. 하지만 10,000건의 거래 데이터를 숫자로만 보면 어떤 유인이 가격에 얼마나 영향을 주는지 파악하기 어렵기 때문에, 이를 시각화해 비교해 보고 싶었다. 
+  또한 이 데이터는 분류(유형·지역), 시간(거래 연도), 지표(가격·면적 등) 필드를 모두 갖추고 있어, 분류별 비교와 시간 추이 시각화를 구현하기에 적합하다고 판단했다.
 
-## Customize configuration
+- **시각화 대상**
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+| 알아보고 싶은 것 | 요구사항 | 차트 (예정) |
+|---|---|---|
+| 지역에 따라 부동산 가격은 얼마나 다른가? | F1113 | 가로 막대 (Chart.js) |
+| 연도별 평균 가격은 어떻게 변해 왔는가? | F1114 (추이) | 선 (ECharts) |
+| 어떤 지역은 건물 연식이 높아도 가격이 높은가? | F1114 (관계) | 히트맵 (ECharts) |
 
-## Project Setup
+### 1.2 데이터 구조 분석 (F1101)
 
-```sh
-npm install
-```
+#### 원본 필드
 
-### Compile and Hot-Reload for Development
+| 필드 | 타입 | 설명 | 비고 |
+|---|---|---|---|
+| `property_type` | string | 부동산 유형 | 고유값 7개 (아파트 2,674 / 빌라 1,177 / 오피스텔 1,107 / 단독주택 979 / 상가 834 / 토지 817 / 빌딩 686) |
+| `location` | string | 상세 지번 주소 | 8,274건 모두 고유 |
+| `price_krw` | int | 거래 가격 (원) | 3,400만 ~ 1,995억 원 |
+| `area_sq_meters` | int | 면적 (㎡) | 18 ~ 4,500㎡ |
+| `construction_year` | int | 준공 연도 | 1971 ~ 2024 |
+| `transaction_year` | int | 거래 연도 | 2014 ~ 2025 (12년) |
+| `market_growth_rate` | float | 시장 성장률 (%) | -9.5 ~ 12.4% |
+| `building_age_at_transaction` | int | 거래 시점 건물 연식 | 0 ~ 52년, 파생: 거래연도 - 준공연도 |
+| `text` | string | 필드 요약 문장 | 유형·위치·면적·준공연도만 포함 |
+| `label` | float | 가격 (억 원) | 0.34 ~ 1,995억, 파생: price_krw / 1억 (소수 둘째 자리 반올림) |
+| `location_simple` | string | 시/군/구 단위 주소 | 고유값 79개, 파생: location에서 추출 |
 
-```sh
-npm run dev
-```
+#### 필드 역할 정의
 
-### Compile and Minify for Production
+| 역할 | 필드 | 활용 |
+|---|---|---|
+| 식별 | `id` (전처리에서 생성), `location` | 항목 상세 페이지 라우팅(`/items/:itemId`), 상세 주소 표시 |
+| 분류 | `property_type` (7종) | 항목 필터, 대시보드 필터 |
+| 분류 | `province` (시/도 17개, 파생) | 지역별 가격 비교 차트, 히트맵 y축, 대시보드 필터 |
+| 분류 | `district` (시/군/구 73개, 파생) | 항목 목록의 세부 지역 필터 |
+| 분류 | `ageGroup` (연식 10년 구간, 파생) | 지역 × 연식 히트맵 x축 |
+| 시간 | `transaction_year` | 연도별 가격 추이 차트, 기간 필터 |
+| 지표 | `label` (억 원) | 가격 비교·추이의 기본 지표 |
+| 지표 | `pricePerSqm` (만원/㎡, 파생) | 면적 차이가 큰 유형 간 공정한 가격 비교 |
+| 지표 | `area_sq_meters`, `building_age_at_transaction`, `market_growth_rate` | 관계 분석 |
+| 보조/제외 | `price_krw` | `label`과 같은 정보, 화면 표시에는 억 단위 `label` 사용 |
+| 보조/제외 | `construction_year` | 연식(`building_age_at_transaction`)에 이미 반영됨, 상세 정보 표시용 |
+| 보조/제외 | `location_simple` | 단위가 섞여 있어 `province`, `district`로 정리해 대체 |
+| 보조/제외 | `text` | 일부 필드만 담은 요약 문장으로 분석에 사용하지 않음 |
 
-```sh
-npm run build
-```
+- **분류 기준을 이렇게 정한 이유**
+  - `location_simple`은 79개로 차트나 필터에 쓰기엔 너무 많고, 일부 도시가 시 단위와 구 단위로 섞여 있어 그대로 쓸 수 없었다. 차트에는 17개로 묶이는 시/도(`province`)를 사용했다.
+  - 연식은 수치 필드이므로, 지역과 함께 비교하기 위해 10년 단위 구간(`ageGroup`)으로 나누어 분류 기준을 직접 정의했다.
+
+### 1.3 데이터 로드 및 전처리 (F1102)
+
+#### 로드 방식
+
+- `public/data/real_estate.jsonl`을 불러와 `parseJsonl()`에서 줄 단위로 나눈 뒤 각 줄을 `JSON.parse`로 객체로 변환했다.
+- 빈 줄은 건너뛰고, 형식이 깨진 줄은 `try/catch`로 잡아 경고를 남긴 뒤 건너뛰도록 했다. 한 줄의 오류 때문에 전체 데이터를 읽지 못하는 상황을 막기 위해서다.
+
+#### 데이터 점검 결과
+
+| 항목 | 결과 |
+|---|---|
+| 전체 행 수 | 8,274건 (데이터셋 README에는 10,000건으로 안내되어 있으나 실제 파일은 8,274줄) |
+| 파싱 오류 | 0건 |
+| 결측값 | 0건 (전 필드) |
+| 숫자 필드 타입 오류 | 0건 |
+| 가격·면적 0 이하 | 0건 |
+| 범주값 표기 불일치 | `property_type`, 시/도: 없음 / `location_simple`: 6개 도시가 시·구 단위로 섞여 있음 (예: 경기 수원시 / 경기 수원시 영통구) |
+| 논리 오류 (준공연도 > 거래연도) | 0건 |
+| 파생 필드 불일치 (`label`, `building_age_at_transaction`, `location_simple`) | 0건 |
+| 중복 행 | 0건 (`location` 전부 고유) |
+
+#### IQR 기준 이상치
+
+| 필드 | Q1 | Q3 | 하한 | 상한 | 이상치 수 |
+|---|---|---|---|---|---|
+| `label` (억 원) | 1.94 | 17.5 | -21.4 | 40.84 | 951건 (11.5%) |
+| `area_sq_meters` (㎡) | 77 | 183 | -82 | 342 | 1,718건 (20.8%) |
+
+유형별 가격(`label`) 이상치
+
+| 유형 | 이상치 / 전체 |
+|---|---|
+| 빌딩 | 115 / 686 |
+| 오피스텔 | 8 / 1,107 |
+| 상가 | 100 / 834 |
+| 토지 | 87 / 817 |
+| 아파트 | 262 / 2,674 |
+| 빌라 | 245 / 1,177 |
+| 단독주택 | 109 / 979 |
+
+- 가격 이상치는 모두 상한 초과(고가) 쪽이며, 가격 분포가 오른쪽으로 긴 꼬리를 가진다.
+- 면적 이상치는 대부분 원래 면적이 넓은
+
+## 2. 데이터 시각화 (`/insights`)
+
+### 2.1 라이브러리 선택 이유
+
+| 라이브러리 | 사용한 차트 | 선택 이유 |
+|---|---|---|
+| Chart.js | ... | ... |
+| ECharts | ... | ... |
+
+### 2.2 분류별 비교 시각화 (F1113)
+
+- **차트 유형:** ...
+- **x축 / y축:** ... / ...
+- **설계 의도:** ...
+<!-- 왜 이 차트 유형을 골랐는지, 평균/중앙값 중 무엇을 썼는지 -->
+- **결과 해석:** ...
+
+![분류별 비교 차트](./images/...)
+
+### 2.3 관계·추이 시각화 (F1114)
+
+- **차트 유형:** ...
+- **사용한 지표:** ...
+- **설계 의도:** ...
+- **결과 해석:** ...
+
+![관계·추이 차트](./images/...)
+
+### 2.4 대시보드와 필터 (F1115)
+
+- **배치한 차트:** ...
+- **제공하는 필터:** ...
+<!-- 예: 유형 선택, 지역 선택, 거래 연도 범위, 가격 범위 -->
+- **동작 방식:** ...
+<!-- 필터 값이 바뀌면 데이터가 어떤 흐름으로 차트에 반영되는지 -->
+
+![대시보드](./images/...)
+
+### 2.5 도출한 인사이트
+
+1. ...
+2. ...
+3. ...
+
+---
+
+## 3. 학습 기록 (데이터·시각화 파트)
+
+- **배운 점:** ...
+- **어려웠던 점과 해결 과정:** ...
+- **느낀 점:** ...
+
+
+
