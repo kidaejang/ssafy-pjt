@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1 class="h3 mb-4">{{ user_profile.username }}님의 프로필</h1>
+
+  {% if user_profile.profile_image %}
+    <img
+      src="{{ user_profile.profile_image.url }}"
+      alt="{{ user_profile.username }}님의 프로필 사진"
+      class="rounded-circle mb-3"
+      width="120"
+      height="120"
+      style="object-fit: cover;"
+    >
+  {% else %}
+    <p class="text-muted">등록된 프로필 사진이 없습니다.</p>
+  {% endif %}
+
+  <p>아이디: {{ user_profile.username }}</p>
+  <p>이메일: {{ user_profile.email }}</p>
+  <p>이름: {{ user_profile.first_name }}</p>
+  <p>성: {{ user_profile.last_name }}</p>
+  <p>성별: {{ user_profile.gender }}</p>
+  <p>나이: {{ user_profile.age|default_if_none:"미입력" }}</p>
+  <p>주간 평균 독서 시간: {{ user_profile.weekly_reading_time }}시간</p>
+  <p>연간 독서량: {{ user_profile.annual_reading_count }}권</p>
+
+  <hr>
+
+  <p>팔로워: {{ user_profile.followers.count }}</p>
+  <p>팔로잉: {{ user_profile.followings.count }}</p>
+
+  {% if request.user.is_authenticated %}
+    {% if request.user == user_profile %}
+      <div class="d-flex gap-2">
+        <a
+          href="{% url 'accounts:update' %}"
+          class="btn btn-success"
+        >
+          회원정보 수정
+        </a>
+
+        <form action="{% url 'accounts:delete' %}" method="POST">
+          {% csrf_token %}
+          <button class="btn btn-danger" type="submit">
+            회원탈퇴
+          </button>
+        </form>
+      </div>
+    {% else %}
+      <form
+        action="{% url 'accounts:follow' user_profile.pk %}"
+        method="POST"
+      >
+        {% csrf_token %}
+
+        {% if request.user in user_profile.followers.all %}
+          <button class="btn btn-outline-success" type="submit">
+            언팔로우
+          </button>
+        {% else %}
+          <button class="btn btn-success" type="submit">
+            팔로우
+          </button>
+        {% endif %}
+      </form>
+    {% endif %}
+  {% endif %}
+{% endblock content %}
