@@ -157,7 +157,7 @@
 
         AI 정보 생성은 도서 등록 시에만 수행합니다. 수정 시에는 `BookForm`의 입력값을 저장하므로 저자를 바꾸어도 소개와 대표작이 자동으로 갱신되지 않습니다. 또한 `Book` 모델에는 작성자 필드가 없어 로그인한 사용자는 모든 도서를 수정·삭제할 수 있습니다.
 
-        실행 시에는 `requirements.txt` 설치 외에 `requests`, `openai`를 별도로 설치해야 합니다. 현재 GMS 키는 `books/views.py`에서 직접 지정하며 `.env`를 읽는 코드는 없습니다. 키 값은 이 문서에 포함하지 않았습니다.
+        실행에 필요한 패키지는 `requirements.txt`로 설치합니다. GMS 키는 `.env.example`을 복사해 만든 `.env` 파일의 `GMS_KEY`에 입력하며, `mypjt/settings.py`에서 읽어 `books/views.py`에서 사용합니다.
 
 ## 도서 관리 출력
 

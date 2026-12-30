@@ -42,14 +42,13 @@ def create(request):
                 pass
 
             # 2. GMS API (gpt-5-nano) 호출
-            # GMS API Key 및 Base URL을 환경에 맞게 입력 (예: settings.GMS_API_KEY)
+            # API Key는 .env의 GMS_KEY를 settings에서 읽어 사용
             GMS_BASE_URL = "https://gms.ssafy.io/gmsapi/"
-            GMS_API_KEY = "REMOVED"
 
             try:
                 # base_url에 안내된 엔드포인트를 지정합니다.
                 client = OpenAI(
-                    api_key=GMS_API_KEY,
+                    api_key=settings.GMS_API_KEY,
                     base_url=GMS_BASE_URL,
                 )
 
